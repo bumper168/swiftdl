@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>SwiftDL 嗅探</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --panel: #f7f7fa;
+      --border: #e6e8f0;
+      --text: #23252f;
+      --muted: #7a7f94;
+      --brand: #5b5bd6;
+      --error: #c43a3a;
+      --ok: #1a8f4a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px;
+      font-family: "Microsoft YaHei UI", "Segoe UI", sans-serif;
+      font-size: 13px;
+      color: var(--text);
+      background: var(--bg);
+    }
+    header { display: flex; align-items: center; gap: 8px; }
+    h1 { margin: 0; font-size: 15px; color: var(--brand); }
+    #apiDot { width: 8px; height: 8px; border-radius: 50%; background: #c9ccd8; }
+    #apiDot.online { background: var(--ok); }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      margin-top: 10px;
+    }
+    .hidden { display: none !important; }
+    .row { display: flex; gap: 8px; align-items: center; }
+    input[type="text"] {
+      flex: 1;
+      min-width: 0;
+      height: 30px;
+      padding: 0 8px;
+      border: 1px solid #d8dbe6;
+      border-radius: 6px;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+    }
+    button {
+      height: 30px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 6px;
+      background: var(--brand);
+      color: #fff;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    button.secondary { background: #e9ebf3; color: var(--text); }
+    button.link {
+      height: auto;
+      padding: 0 4px;
+      background: none;
+      color: var(--muted);
+    }
+    button:disabled { opacity: .5; cursor: default; }
+    .settings label { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
+    .list-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    ul { list-style: none; margin: 8px 0 0; padding: 0; }
+    li { border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-bottom: 8px; }
+    .item-title { font-weight: 600; word-break: break-all; }
+    .item-meta { margin-top: 4px; color: var(--muted); font-size: 11px; word-break: break-all; }
+    .kind {
+      display: inline-block;
+      padding: 1px 6px;
+      margin-right: 6px;
+      border-radius: 4px;
+      background: #edefff;
+      color: var(--brand);
+      font-size: 11px;
+    }
+    .item-actions { display: flex; gap: 8px; margin-top: 8px; }
+    .item-status { margin: 6px 0 0; font-size: 11px; color: var(--muted); word-break: break-all; }
+    .item-status.ok { color: var(--ok); }
+    .item-status.error { color: var(--error); }
+    .empty { color: var(--muted); font-size: 12px; line-height: 1.7; margin: 14px 0 0; }
+    .note { color: var(--muted); font-size: 11px; line-height: 1.6; margin: 8px 0 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>SwiftDL 嗅探</h1>
+    <span id="apiDot" title="主程序连接状态"></span>
+    <button id="settingsToggle" class="link" style="margin-left: auto">配对设置</button>
+  </header>
+
+  <section id="setup" class="card hidden">
+    <p class="note" style="margin-top: 0">从 SwiftDL 主窗口右下角复制“扩展配对码”，粘贴到下方。</p>
+    <div class="row">
+      <input id="token" type="text" placeholder="粘贴配对码" autocomplete="off" spellcheck="false">
+      <button id="saveToken">连接</button>
+    </div>
+    <p id="setupStatus" class="item-status"></p>
+  </section>
+
+  <section class="card settings">
+    <label><input type="checkbox" id="forwardSession" checked> 转发登录态（Cookie / Authorization）</label>
+    <p class="note">用于需要登录或带签名的链接。关闭后仅转发 Referer 和 User-Agent。仅支持你本就有权访问的内容，不包含付费墙或 DRM 绕过。</p>
+  </section>
+
+  <div class="list-head">
+    <span>已捕获 <b id="count">0</b> 项</span>
+    <button id="clear" class="link">清空</button>
+  </div>
+  <ul id="captures"></ul>
+  <p id="empty" class="empty">在网页中播放视频或触发下载后，这里会出现可下载的链接。</p>
+
+  <script src="panel.js"></script>
+</body>
+</html>

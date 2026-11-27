@@ -1,0 +1,143 @@
+<Window x:Class="SwiftDL.App.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="设置"
+        Height="770" Width="540"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        FontFamily="Microsoft YaHei UI" FontSize="13"
+        Background="{DynamicResource WindowBg}" Foreground="{DynamicResource TextPrimary}">
+    <Window.Resources>
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="{DynamicResource ControlBg}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ControlBorder}"/>
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource ButtonBg}"/>
+            <Setter Property="Foreground" Value="{DynamicResource ButtonText}"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock x:Name="SaveDirLabel" Grid.Row="0" Text="保存目录" Margin="0,0,0,6"/>
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="SaveDirBox" Height="32" VerticalContentAlignment="Center" Padding="6,0"
+                     BorderThickness="1"/>
+            <Button x:Name="BrowseButton" Grid.Column="1" Content="浏览…" Width="72" Height="32" Margin="8,0,0,0"
+                    BorderThickness="0" Click="Browse_Click"/>
+        </Grid>
+
+        <Grid Grid.Row="2" Margin="0,14,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock x:Name="ConcurrentLabel" Text="同时下载任务数" Margin="0,0,0,6"/>
+                <TextBox x:Name="ConcurrentBox" Width="120" Height="32" HorizontalAlignment="Left"
+                         VerticalContentAlignment="Center" Padding="6,0" BorderThickness="1"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1">
+                <TextBlock x:Name="ConnectionsLabel" Text="单任务连接数" Margin="0,0,0,6"/>
+                <TextBox x:Name="ConnectionsBox" Width="120" Height="32" HorizontalAlignment="Left"
+                         VerticalContentAlignment="Center" Padding="6,0" BorderThickness="1"/>
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="3" Margin="0,14,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock x:Name="SpeedLimitLabel" Text="下载限速（KB/s）" Margin="0,0,0,6"/>
+                <TextBox x:Name="SpeedLimitBox" Width="120" Height="32" HorizontalAlignment="Left"
+                         VerticalContentAlignment="Center" Padding="6,0" BorderThickness="1"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1">
+                <TextBlock x:Name="UploadLimitLabel" Text="BT 上传限速（KB/s）" Margin="0,0,0,6"/>
+                <TextBox x:Name="UploadLimitBox" Width="120" Height="32" HorizontalAlignment="Left"
+                         VerticalContentAlignment="Center" Padding="6,0" BorderThickness="1"/>
+            </StackPanel>
+        </Grid>
+
+        <TextBlock x:Name="LimitHint" Grid.Row="4" Margin="0,6,0,0" FontSize="12" Foreground="{DynamicResource TextMuted}"
+                   TextWrapping="Wrap"
+                   Text="0 表示不限速；下载限速对 HTTP 与 BT 生效，上传限速仅对 BT 生效。"/>
+
+        <StackPanel Grid.Row="5" Margin="0,14,0,0">
+            <CheckBox x:Name="AutoResumeBox" Content="启动时自动恢复上次未完成的任务"/>
+            <CheckBox x:Name="SeedBox" Margin="0,8,0,0"
+                      Content="BT 任务完成后继续做种（本次运行有效）"/>
+            <CheckBox x:Name="TrackerAccelBox" Margin="0,8,0,0"
+                      Content="BT 公共 Tracker 加速（推荐开启，自动补充 peer 来源）"/>
+            <CheckBox x:Name="ShutdownBox" Margin="0,8,0,0"
+                      Content="全部任务结束后自动关机"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="6" Margin="0,14,0,0">
+            <TextBlock x:Name="ProxyLabel" Text="代理地址（留空跟随系统）" Margin="0,0,0,6"/>
+            <TextBox x:Name="ProxyBox" Height="32" VerticalContentAlignment="Center" Padding="6,0"
+                     BorderThickness="1"/>
+            <TextBlock x:Name="ProxyHint" Margin="0,4,0,0" FontSize="12" Foreground="{DynamicResource TextMuted}"
+                       TextWrapping="Wrap"
+                       Text="示例：http://127.0.0.1:7890 或 socks5://127.0.0.1:1080。只对 HTTP/HTTPS 下载生效，BT 不走代理。"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="7" Margin="0,14,0,0">
+            <Grid>
+                <CheckBox x:Name="UpdateCheckBox" Content="启动时检查 GitHub 新版本" VerticalAlignment="Center"/>
+                <Button x:Name="CheckNowButton" Content="立即检查" Height="30" Padding="14,0"
+                        HorizontalAlignment="Right" BorderThickness="0" Click="CheckNow_Click"/>
+            </Grid>
+            <TextBlock x:Name="UpdateHint" Margin="0,4,0,0" FontSize="12"
+                       Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Text=""/>
+        </StackPanel>
+
+        <Grid Grid.Row="8" Margin="0,14,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock x:Name="ThemeLabel" Text="界面主题" Margin="0,0,0,6"/>
+                <ComboBox x:Name="ThemeBox" Width="150" Height="32" HorizontalAlignment="Left"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1">
+                <TextBlock x:Name="LanguageLabel" Text="界面语言" Margin="0,0,0,6"/>
+                <ComboBox x:Name="LanguageBox" Width="170" Height="32" HorizontalAlignment="Left"/>
+            </StackPanel>
+        </Grid>
+
+        <TextBlock x:Name="NoteText" Grid.Row="9" Margin="0,14,0,0" FontSize="12"
+                   Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap"
+                   Text=""/>
+
+        <StackPanel Grid.Row="11" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom">
+            <Button x:Name="SaveButton" Content="保存" Width="88" Height="32" Background="{DynamicResource AccentBg}"
+                    Foreground="{DynamicResource AccentText}"
+                    BorderThickness="0" Click="Save_Click"/>
+            <Button x:Name="CancelButton" Content="取消" Width="88" Height="32" Margin="10,0,0,0"
+                    BorderThickness="0" Click="Cancel_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

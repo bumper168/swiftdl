@@ -1,0 +1,48 @@
+# Changelog
+
+## 0.6.0 (2026-11-27)
+
+**Open-source release. New brand icon and self-update.**
+
+### Added
+- **App icon**: gradient rounded-square download glyph, multi-size `.ico` (16–256 px), used by the exe, main window, tray and installer.
+- **Web video (yt-dlp)**: new "视频链接…" window — paste a page URL, analyze formats, pick a quality, download. `yt-dlp.exe` and (when merging audio/video) `ffmpeg.exe` are fetched on demand into `%APPDATA%\SwiftDL\tools`, never bundled.
+- **Self-update**: checks `github.com/bumper168/swiftdl` Releases 12 s after startup and every 24 h; dialog with release notes and *Update now / Remind me later / Skip this version*; downloads the installer if present, otherwise the portable zip, checks the size, then replaces files after the process exits and restarts.
+- Settings: "check for updates on startup" toggle + "check now" button; privacy note.
+- Repo materials: README (bilingual), MIT LICENSE, .gitignore, CHANGELOG, icon build script, version-comparison tests.
+
+### Fixed
+- `ApplySettings` now persists `UpdateCheckEnabled` / `SkippedVersion` too.
+- Per-task save-path changes no longer reset language/update settings.
+
+### Verified
+- `dotnet build` 0 warnings / 0 errors; `dotnet test` 61/61.
+- yt-dlp path exercised against a real Bilibili page (15 formats, 1080p listed).
+
+## 0.5.0 (2026-11-27)
+
+### Added
+- **8 UI languages**: 简体中文 / English / Русский / Français / Deutsch / العربية (RTL) / Español / Português, switchable at runtime.
+- **4 themes**: Light / Dark / Midnight / Sand.
+- **UI rewrite**: brand header with search and live speed, 186 px category sidebar with counts, task cards with type icons, status pills and inline actions, themed rounded controls.
+- **Per-connection segment map** (`DownloadInspectorWindow`), backing store `SegmentMonitor`.
+- **Batch link window** (`LinkGrabberWindow`): multi-line paste, validation, dedupe.
+- **Per-task connection limit** (right-click, 128 max) persisted in SQLite.
+- **Idle connection stealing** (`TryStealForIdle`): finished connections split the tail of the largest remaining segment.
+
+### Fixed
+- `ApplySettings` also copies Theme / Language / ProxyUrl / TrackerAcceleration / ShutdownWhenDone (previously silently dropped).
+- CS0104 conflicts from `UseWindowsForms` implicit usings resolved per-project.
+- Schema migration now adds missing columns via `PRAGMA table_info`.
+
+## 0.3.2 (2026-11-2x)
+
+### Added
+- Queue priority (1/3/5), dark theme, shutdown-when-done, HTTP/HTTPS proxy, speed limiter recalculation every 100 ms, slow-connection splitting threshold 0.7, 128 KB read blocks, HTTP/2 negotiation.
+
+### Fixed
+- Same-name overwrite, file-name sanitising (device names, trailing dots/spaces, over-long names), Host header validation (HTTP 403 on forged `Host:`), atomic `DownloadSegment.End`, BT seeding stopped before exit.
+
+## 0.3.0
+
+- First public baseline: multi-threaded HTTP range downloader, resume, torrent/magnet, `.torrent` shell integration, browser extension handoff, local REST API, tray with background downloads.

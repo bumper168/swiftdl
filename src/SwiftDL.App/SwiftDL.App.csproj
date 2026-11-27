@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\SwiftDL.Core\SwiftDL.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- UseWindowsForms 只给托盘图标用；这里去掉两个全局 using，否则 WPF 与 WinForms 的
+         Brush / Color / Rectangle / Application 等类型会大面积重名（CS0104）。 -->
+    <Using Remove="System.Drawing" />
+    <Using Remove="System.Windows.Forms" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyTitle>SwiftDL 下载器</AssemblyTitle>
+    <Product>SwiftDL</Product>
+    <Description>开源多线程下载器：浏览器嗅探 HLS/DASH、BT 磁力、本地 REST API</Description>
+    <Company>bumper168</Company>
+    <Copyright>Copyright (c) 2026 bumper168 - MIT License</Copyright>
+    <Version>0.6.0</Version>
+    <AssemblyVersion>0.6.0.0</AssemblyVersion>
+    <FileVersion>0.6.0.0</FileVersion>
+    <ApplicationIcon>Assets\swiftdl.ico</ApplicationIcon>
+    <AppIconPath>Assets\swiftdl.ico</AppIconPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\swiftdl.ico" />
+  </ItemGroup>
+
+</Project>

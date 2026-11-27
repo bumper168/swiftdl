@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "SwiftDL 下载助手",
+  "version": "0.3.2",
+  "description": "嗅探网页中的媒体与下载链接，交给本地 SwiftDL 客户端下载。",
+  "permissions": ["downloads", "storage", "webRequest", "sidePanel", "contextMenus"],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "panel.html"
+  },
+  "action": {
+    "default_title": "SwiftDL 嗅探面板"
+  }
+}

@@ -1,0 +1,35 @@
+# ---- .NET / MSBuild ----
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.svclog
+*.publishproj
+TestResults/
+artifacts/
+
+# ---- 本仓库构建产物 ----
+dist/
+publish.log
+*.zip
+
+# ---- 运行时数据（%APPDATA%\SwiftDL 才是正式位置，这里防止误提交） ----
+settings.json
+endpoint.json
+swiftdl.db
+swiftdl.db-journal
+swiftdl.db-wal
+
+# ---- 工具与临时文件 ----
+tools/
+updates/
+_probe/
+*.download
+*.tmp
+Thumbs.db
+.DS_Store
+
+# 内部文档
+发布计划.md
+审查报告.md
