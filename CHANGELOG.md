@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.6.1 (2026-11-27)
+
+**Update check survives GitHub API rate limits.**
+
+### Fixed
+- When `api.github.com` answers 403 (anonymous quota, 60 requests/hour per IP — common behind shared/NAT networks), the update check now falls back to the public `releases/latest` web page: it reads the tag from the redirect and the asset links from the HTML, then applies the same version comparison and asset selection.
+- Network errors on the API request take the same fallback path instead of silently reporting "up to date".
+
+### Verified
+- `dotnet test` 65/65 (4 new HTML-fallback cases: parsing, deduplication, URL-encoded names, empty pages).
+
 ## 0.6.0 (2026-11-27)
 
 **Open-source release. New brand icon and self-update.**
