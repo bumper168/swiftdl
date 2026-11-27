@@ -22,8 +22,8 @@ swiftdl.db-journal
 swiftdl.db-wal
 
 # ---- 工具与临时文件 ----
-tools/
-updates/
+/tools/
+/updates/
 _probe/
 *.download
 *.tmp
