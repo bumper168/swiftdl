@@ -133,4 +133,19 @@ jobs:
             artifacts/*.zip
             artifacts/*.sha256
           generate_release_notes: true
+          body: |
+            **跨平台版本 / Cross-platform release**
+
+            | 平台 | 文件 | 说明 |
+            |---|---|---|
+            | Linux x64 | `SwiftDL-*.tar.gz` | 解压后 `chmod +x SwiftDL.Desktop` 直接运行；服务器可用 `--download <url> --dir <目录>` 无界面下载 |
+            | macOS Apple Silicon | `SwiftDL-*-macos-arm64.zip` | 解压得到 `SwiftDL.app`，拖入「应用程序」 |
+            | macOS Intel | `SwiftDL-*-macos-x64.zip` | 同上 |
+
+            macOS 包未签名（没有 Apple 开发者账号）：首次启动请右键 → 打开，或执行
+            `xattr -dr com.apple.quarantine /Applications/SwiftDL.app`。
+
+            Windows 继续使用 WPF 版 0.6.1（下载管理器功能最完整）；0.7.x 的跨平台界面后续会逐步补齐浏览器扩展推送、本地 API、视频解析、托盘与自动更新。
+
+            每个压缩包旁的 `.sha256` 可用于校验。
           fail_on_unmatched_files: false
