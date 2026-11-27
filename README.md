@@ -48,6 +48,8 @@ Data lives in `%APPDATA%\SwiftDL` (`settings.json`, `endpoint.json`, `swiftdl.db
 
 The 0.7.0 line adds a cross-platform Avalonia UI sharing the same download engine. Every release tag is built automatically for Linux and macOS by GitHub Actions.
 
+![SwiftDL on Linux](docs/screenshot-linux.png)
+
 **Linux (x64)**
 
 ```bash
