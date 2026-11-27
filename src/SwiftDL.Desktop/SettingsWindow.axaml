@@ -1,0 +1,70 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="SwiftDL.Desktop.SettingsWindow"
+        Width="620" Height="720"
+        WindowStartupLocation="CenterOwner"
+        Background="#F4F6FB"
+        Icon="avares://SwiftDL.Desktop/Assets/swiftdl-256.png">
+
+  <Grid RowDefinitions="Auto,*,Auto" Margin="24">
+
+    <TextBlock x:Name="HeaderText" Grid.Row="0" FontSize="20" FontWeight="Bold" Margin="0,0,0,14" />
+
+    <ScrollViewer Grid.Row="1">
+      <StackPanel Spacing="14">
+
+        <StackPanel Spacing="6">
+          <TextBlock x:Name="SaveDirLabel" Classes="muted" />
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBox x:Name="SaveDirBox" />
+            <Button x:Name="BrowseButton" Grid.Column="1" Margin="8,0,0,0" Click="Browse_Click" />
+          </Grid>
+        </StackPanel>
+
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+          <StackPanel Grid.Column="0" Spacing="6">
+            <TextBlock x:Name="MaxTasksLabel" Classes="muted" />
+            <TextBox x:Name="MaxTasksBox" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Spacing="6">
+            <TextBlock x:Name="ConnectionsLabel" Classes="muted" />
+            <TextBox x:Name="ConnectionsBox" />
+          </StackPanel>
+        </Grid>
+
+        <StackPanel Spacing="6">
+          <TextBlock x:Name="SpeedLabel" Classes="muted" />
+          <TextBox x:Name="SpeedBox" />
+        </StackPanel>
+
+        <StackPanel Spacing="6">
+          <TextBlock x:Name="LanguageLabel" Classes="muted" />
+          <ComboBox x:Name="LanguageCombo" HorizontalAlignment="Stretch" />
+        </StackPanel>
+
+        <StackPanel Spacing="6">
+          <TextBlock x:Name="ThemeLabel" Classes="muted" />
+          <ComboBox x:Name="ThemeCombo" HorizontalAlignment="Stretch">
+            <ComboBoxItem Content="Light" Tag="Light" />
+            <ComboBoxItem Content="Dark" Tag="Dark" />
+          </ComboBox>
+        </StackPanel>
+
+        <StackPanel Spacing="8">
+          <CheckBox x:Name="UpdateCheckBox" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button x:Name="CheckUpdateButton" Click="CheckUpdate_Click" />
+            <TextBlock x:Name="UpdateHint" Classes="caption" VerticalAlignment="Center" />
+          </StackPanel>
+        </StackPanel>
+
+        <TextBlock x:Name="VersionHint" Classes="caption" />
+      </StackPanel>
+    </ScrollViewer>
+
+    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,14,0,0">
+      <Button x:Name="CancelButton" Click="Cancel_Click" />
+      <Button x:Name="SaveButton" Classes="primary" Click="Save_Click" />
+    </StackPanel>
+  </Grid>
+</Window>

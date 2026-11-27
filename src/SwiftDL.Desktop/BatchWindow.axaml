@@ -1,0 +1,23 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="SwiftDL.Desktop.BatchWindow"
+        Width="620" Height="430"
+        WindowStartupLocation="CenterOwner"
+        Background="#F4F6FB"
+        Icon="avares://SwiftDL.Desktop/Assets/swiftdl-256.png">
+
+  <Grid RowDefinitions="Auto,*,Auto" Margin="20">
+    <StackPanel Grid.Row="0" Spacing="2" Margin="0,0,0,10">
+      <TextBlock x:Name="HeaderText" FontSize="18" FontWeight="Bold" />
+      <TextBlock x:Name="SubText" Classes="caption" />
+    </StackPanel>
+
+    <TextBox x:Name="LinksBox" Grid.Row="1" AcceptsReturn="True" TextWrapping="Wrap"
+             VerticalContentAlignment="Top" />
+
+    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
+      <Button x:Name="CancelButton" Click="Cancel_Click" />
+      <Button x:Name="OkButton" Classes="primary" Click="Ok_Click" />
+    </StackPanel>
+  </Grid>
+</Window>

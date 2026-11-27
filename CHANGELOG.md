@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.7.0 (2026-11-27)
+
+**Cross-platform desktop app: Linux and macOS (Apple Silicon + Intel).**
+
+### Added
+- **`SwiftDL.Desktop`**: Avalonia 11 UI that reuses the whole Core engine (multi-connection HTTP, resume, HLS/DASH, BT). Main window with brand header, live total speed, search, category sidebar (all / downloading / queue / completed / problems), add bar + batch dialog, task rows with progress / speed / status / pause-resume / cancel / open, settings dialog (save folder, concurrency, connections per task, speed limit, language, theme, update check).
+- **Headless CLI**: `SwiftDL.Desktop --download <url> [--dir <folder>] [--wait <seconds>]` prints progress and exits 0 when the file is complete — for Linux servers and scripts.
+- **Localization moved into Core** (`SwiftDL.Core.Localization.L10n`), so every platform shares the 8-language table; the WPF app now forwards to it. 17 new keys for the cross-platform window.
+- **GitHub Actions** (`.github/workflows/build.yml`): every `v*` tag builds `SwiftDL-<version>-linux-x64.tar.gz` and `SwiftDL-<version>-macos-arm64 / -macos-x64.zip` (`.app` bundle with Info.plist) and attaches them to the Release with SHA-256 files. macOS failures do not block the Linux asset.
+
+### Verified
+- Linux: published `linux-x64` single-file binary, rendered the UI under Xvfb (screenshot reviewed) and completed a real HTTPS download via the CLI on a Linux host (`done /tmp/dl-test/download (577 bytes)`).
+- Windows: the same Avalonia build launches and renders the full window (PrintWindow screenshot reviewed).
+
+### Notes
+- Windows keeps the WPF build (0.6.1); the cross-platform UI is the base for the 0.7.x line.
+- macOS builds are unsigned (no Apple Developer account); README explains the quarantine workaround.
+- Not yet ported to the cross-platform UI: extension push + local REST API host, yt-dlp window, tray, torrent picker, auto-updater.
+
 ## 0.6.1 (2026-11-27)
 
 **Update check survives GitHub API rate limits.**

@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/SwiftDL.App/SwiftDL.App.csproj" />
     <Project Path="src/SwiftDL.Core/SwiftDL.Core.csproj" />
+    <Project Path="src/SwiftDL.Desktop/SwiftDL.Desktop.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/SwiftDL.Core.Tests/SwiftDL.Core.Tests.csproj" />

@@ -1,11 +1,11 @@
 # SwiftDL
 
-**A single-file, zero-dependency download manager for Windows — with browser media sniffing, HLS/DASH merging, BitTorrent, a local REST API, and 8 UI languages.**
+**A single-file download manager for Windows, Linux and macOS — with browser media sniffing, HLS/DASH merging, BitTorrent, a local REST API, and 8 UI languages.**
 
-一款 Windows 单文件下载器：浏览器媒体嗅探、HLS/DASH 自动合并、BT 磁力、本地 REST API，界面支持 8 种语言。
+一款跨平台（Windows / Linux / macOS）单文件下载器：浏览器媒体嗅探、HLS/DASH 自动合并、BT 磁力、本地 REST API，界面支持 8 种语言。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D4)
+![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20macOS-0078D4)
 ![.NET](https://img.shields.io/badge/.NET-10-512BD4)
 
 > Function ideas are inspired by [Mister Download Manager](https://github.com/anefzaoui/misterdownloadmanager) (GPL-3.0). SwiftDL is an independent implementation and contains none of its source code.
@@ -43,6 +43,41 @@
 3. SmartScreen may warn because the exe is unsigned — choose **More info → Run anyway**.
 
 Data lives in `%APPDATA%\SwiftDL` (`settings.json`, `endpoint.json`, `swiftdl.db`); downloads are non-destructive.
+
+### Linux / macOS (0.7.0+)
+
+The 0.7.0 line adds a cross-platform Avalonia UI sharing the same download engine. Every release tag is built automatically for Linux and macOS by GitHub Actions.
+
+**Linux (x64)**
+
+```bash
+tar -xzf SwiftDL-<version>-linux-x64.tar.gz
+cd SwiftDL-<version>-linux-x64
+chmod +x SwiftDL.Desktop
+./SwiftDL.Desktop
+```
+
+Ubuntu/Debian runtime libraries if the window does not start: `sudo apt install libx11-6 libxrandr2 libxkbcommon0 libgl1 libfontconfig1`.
+
+**macOS (Apple Silicon / Intel)**
+
+Unzip `SwiftDL-<version>-macos-arm64.zip` (or `-macos-x64`), drag `SwiftDL.app` into Applications. The build is unsigned, so on first launch use right-click → **Open**, or run:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/SwiftDL.app
+```
+
+**Headless CLI (Linux servers / scripts)**
+
+```bash
+./SwiftDL.Desktop --download https://example.com/file.iso --dir /srv/downloads --wait 600
+```
+
+Progress is printed to stdout; exit code 0 means the file finished. This is the same engine as the GUI, so multi-connection downloading and resume work identically.
+
+Data lives in `~/.config/SwiftDL` on Linux and `~/Library/Application Support/SwiftDL` on macOS.
+
+**Cross-platform scope**: the desktop UI covers categories, search, add/batch links, pause-resume-cancel, open file/folder, settings (folder, concurrency, connections per task, speed limit, language, theme, update check). Still Windows-only: browser-extension push + local REST API host, yt-dlp video parsing window, tray icon, torrent picker UI, auto-updater.
 
 ---
 

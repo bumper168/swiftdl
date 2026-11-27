@@ -1,0 +1,123 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="SwiftDL.Desktop.MainWindow"
+        Width="1120" Height="720"
+        MinWidth="920" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        Background="#F4F6FB"
+        Icon="avares://SwiftDL.Desktop/Assets/swiftdl-256.png">
+
+  <Grid RowDefinitions="72,*,32">
+
+    <!-- 顶栏 -->
+    <Border Grid.Row="0" Background="White" BorderBrush="#E5EAF2" BorderThickness="0,0,0,1">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="20,0">
+        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+          <Image Source="avares://SwiftDL.Desktop/Assets/swiftdl-256.png" Width="38" Height="38" />
+          <StackPanel Spacing="-2">
+            <TextBlock x:Name="TitleText" Classes="title" />
+            <TextBlock x:Name="SubtitleText" Classes="muted" />
+          </StackPanel>
+        </StackPanel>
+
+        <TextBox x:Name="SearchBox" Grid.Column="1" Width="330" HorizontalAlignment="Center"
+                 VerticalAlignment="Center" TextChanged="SearchBox_TextChanged" />
+
+        <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,18,0" Spacing="-2">
+          <TextBlock x:Name="SpeedText" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Right" Text="0 B/s" />
+          <TextBlock x:Name="SpeedCaption" Classes="caption" HorizontalAlignment="Right" />
+        </StackPanel>
+
+        <Button x:Name="SettingsButton" Grid.Column="3" VerticalAlignment="Center" Click="Settings_Click" />
+      </Grid>
+    </Border>
+
+    <!-- 主体 -->
+    <Grid Grid.Row="1" ColumnDefinitions="210,*">
+
+      <Border Grid.Column="0" Background="White" BorderBrush="#E5EAF2" BorderThickness="0,0,1,0">
+        <StackPanel Margin="12,16" Spacing="4">
+          <TextBlock x:Name="CategoryCaption" Classes="caption" Margin="12,0,0,6" />
+          <Button x:Name="CatAll" Classes="nav" Tag="all" Click="Category_Click" />
+          <Button x:Name="CatActive" Classes="nav" Tag="active" Click="Category_Click" />
+          <Button x:Name="CatQueued" Classes="nav" Tag="queued" Click="Category_Click" />
+          <Button x:Name="CatDone" Classes="nav" Tag="done" Click="Category_Click" />
+          <Button x:Name="CatProblem" Classes="nav" Tag="problem" Click="Category_Click" />
+          <Border Height="1" Background="#EEF1F6" Margin="12,10" />
+          <Button x:Name="OpenFolderButton" Classes="nav" Click="OpenSaveFolder_Click" />
+        </StackPanel>
+      </Border>
+
+      <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*">
+        <!-- 添加栏 -->
+        <Border Grid.Row="0" Background="White" CornerRadius="10" Margin="18,16,18,6" Padding="12"
+                BorderBrush="#E5EAF2" BorderThickness="1">
+          <Grid ColumnDefinitions="*,Auto,Auto">
+            <TextBox x:Name="UrlBox" Grid.Column="0" VerticalAlignment="Center" KeyDown="UrlBox_KeyDown" />
+            <Button x:Name="AddButton" Grid.Column="1" Classes="primary" Margin="10,0,0,0" Click="Add_Click" />
+            <Button x:Name="BatchButton" Grid.Column="2" Margin="8,0,0,0" Click="Batch_Click" />
+          </Grid>
+        </Border>
+
+        <TextBlock x:Name="HintText" Grid.Row="1" Classes="caption" Margin="20,0,20,6" />
+
+        <ScrollViewer Grid.Row="2" Margin="18,4,18,12">
+          <Grid RowDefinitions="Auto,*">
+            <Border Background="White" CornerRadius="10" Padding="16,10" BorderBrush="#E5EAF2" BorderThickness="1" Margin="0,0,0,8">
+              <Grid ColumnDefinitions="*,230,110,110,210">
+                <TextBlock x:Name="ColName" Classes="caption" />
+                <TextBlock x:Name="ColProgress" Grid.Column="1" Classes="caption" />
+                <TextBlock x:Name="ColSpeed" Grid.Column="2" Classes="caption" />
+                <TextBlock x:Name="ColStatus" Grid.Column="3" Classes="caption" />
+                <TextBlock x:Name="ColAction" Grid.Column="4" Classes="caption" HorizontalAlignment="Right" />
+              </Grid>
+            </Border>
+
+            <ItemsControl x:Name="TaskList" Grid.Row="1">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Background="White" CornerRadius="10" Padding="16,12" Margin="0,0,0,8"
+                          BorderBrush="#E5EAF2" BorderThickness="1" IsVisible="{Binding IsVisible}">
+                    <Grid ColumnDefinitions="*,230,110,110,210">
+                      <StackPanel Spacing="3" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Detail}" Classes="caption" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                      <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center">
+                        <ProgressBar Value="{Binding Progress}" Maximum="1" />
+                        <TextBlock Text="{Binding ProgressText}" Classes="caption" />
+                      </StackPanel>
+                      <TextBlock Grid.Column="2" Text="{Binding SpeedText}" FontSize="12" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="3" Text="{Binding StatusText}" Foreground="{Binding StatusBrush}"
+                                 FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+                      <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="6"
+                                  HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Button Content="{Binding ActionText}" Tag="{Binding Id}" Click="Action_Click" />
+                        <Button Content="{Binding CancelText}" Tag="{Binding Id}" Click="Cancel_Click" />
+                        <Button Content="{Binding OpenText}" Tag="{Binding Id}" Click="Open_Click" />
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <StackPanel x:Name="EmptyState" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6">
+              <TextBlock Text="⭳" FontSize="44" HorizontalAlignment="Center" Foreground="#C7D2E5" />
+              <TextBlock x:Name="EmptyTitle" HorizontalAlignment="Center" FontWeight="SemiBold" Foreground="#6B7787" />
+              <TextBlock x:Name="EmptyHint" Classes="caption" HorizontalAlignment="Center" />
+            </StackPanel>
+          </Grid>
+        </ScrollViewer>
+      </Grid>
+    </Grid>
+
+    <!-- 底栏 -->
+    <Border Grid.Row="2" Background="White" BorderBrush="#E5EAF2" BorderThickness="0,1,0,0">
+      <Grid ColumnDefinitions="*,Auto" Margin="20,0">
+        <TextBlock x:Name="SaveDirText" VerticalAlignment="Center" Classes="caption" TextTrimming="CharacterEllipsis" />
+        <TextBlock x:Name="VersionText" Grid.Column="1" VerticalAlignment="Center" Classes="caption" />
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

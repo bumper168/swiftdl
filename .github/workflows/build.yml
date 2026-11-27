@@ -1,0 +1,129 @@
+name: Build cross-platform
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  DOTNET_VERSION: '10.0.x'
+  PROJECT: src/SwiftDL.Desktop/SwiftDL.Desktop.csproj
+
+jobs:
+  linux:
+    name: Linux (x64)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Publish
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          if [ -z "$VERSION" ] || [ "$VERSION" = "$GITHUB_REF_NAME" ]; then VERSION="0.0.0"; fi
+          dotnet publish "$PROJECT" -c Release -r linux-x64 --self-contained true \
+            -p:PublishSingleFile=true \
+            -p:IncludeNativeLibrariesForSelfExtract=true \
+            -p:Version="$VERSION" \
+            -o dist/linux
+          cp -r extension dist/linux/extension
+          rm -f dist/linux/*.pdb
+          mv dist/linux "dist/SwiftDL-${VERSION}-linux-x64"
+          cd dist
+          tar -czf "SwiftDL-${VERSION}-linux-x64.tar.gz" "SwiftDL-${VERSION}-linux-x64"
+          sha256sum "SwiftDL-${VERSION}-linux-x64.tar.gz" > "SwiftDL-${VERSION}-linux-x64.tar.gz.sha256"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-x64
+          path: dist/*linux-x64*
+          if-no-files-found: error
+
+  macos:
+    name: macOS (arm64 + x64)
+    runs-on: macos-14
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Publish
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          if [ -z "$VERSION" ] || [ "$VERSION" = "$GITHUB_REF_NAME" ]; then VERSION="0.0.0"; fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+          for ARCH in arm64 x64; do
+            dotnet publish "$PROJECT" -c Release -r "osx-$ARCH" --self-contained true \
+              -p:PublishSingleFile=true \
+              -p:IncludeNativeLibrariesForSelfExtract=true \
+              -p:Version="$VERSION" \
+              -o "build/osx-$ARCH"
+            rm -f "build/osx-$ARCH"/*.pdb
+          done
+
+      - name: Assemble .app bundles
+        run: |
+          for ARCH in arm64 x64; do
+            APP="dist/SwiftDL-$VERSION-macos-$ARCH/SwiftDL.app"
+            mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+            cp "build/osx-$ARCH/SwiftDL.Desktop" "$APP/Contents/MacOS/SwiftDL"
+            chmod +x "$APP/Contents/MacOS/SwiftDL"
+            cp -r extension "$APP/Contents/Resources/extension"
+            cp src/SwiftDL.Desktop/Assets/swiftdl-256.png "$APP/Contents/Resources/swiftdl-256.png"
+            cat > "$APP/Contents/Info.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleName</key><string>SwiftDL</string>
+            <key>CFBundleDisplayName</key><string>SwiftDL</string>
+            <key>CFBundleIdentifier</key><string>com.bumper168.swiftdl</string>
+            <key>CFBundleVersion</key><string>$VERSION</string>
+            <key>CFBundleShortVersionString</key><string>$VERSION</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>CFBundleExecutable</key><string>SwiftDL</string>
+            <key>LSMinimumSystemVersion</key><string>11.0</string>
+            <key>NSHighResolutionCapable</key><true/>
+            <key>NSRequiresAquaSystemAppearance</key><false/>
+          </dict>
+          </plist>
+          PLIST
+            (cd "dist/SwiftDL-$VERSION-macos-$ARCH" && zip -qry "../SwiftDL-$VERSION-macos-$ARCH.zip" SwiftDL.app)
+            (cd dist && shasum -a 256 "SwiftDL-$VERSION-macos-$ARCH.zip" > "SwiftDL-$VERSION-macos-$ARCH.zip.sha256")
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: dist/*macos-*.zip*
+          if-no-files-found: error
+
+  release:
+    name: Attach to GitHub Release
+    needs: [linux, macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/*.tar.gz
+            artifacts/*.zip
+            artifacts/*.sha256
+          generate_release_notes: true
+          fail_on_unmatched_files: false
