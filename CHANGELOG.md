@@ -7,6 +7,9 @@
 ### Fixed
 - The task-row style replaced the `ListViewItem` template with a plain `ContentPresenter`, which bypassed `GridView` cell rendering: every row showed only `SwiftDL.App.TaskItemViewModel` and the icon, file name, progress bar, speed, remaining time, connections, priority, status pill and action buttons were all blank. The template now uses `GridViewRowPresenter` bound to `GridView.ColumnCollection`, so the columns render again.
 
+### Added
+- The current version (`v0.6.2`) is shown next to the `SwiftDL` brand name in the header, read from the assembly's informational version so it always matches the build.
+
 ### Verified
 - Built and launched on Windows; screenshot shows icons, file names (`opencv_contrib_python-4.10.0…`, `paddlepaddle-3.3.1…`, `1.pdf`…), progress bars with `100.0%`, status pills and Open / Resume / Cancel buttons for the 7 restored tasks.
 

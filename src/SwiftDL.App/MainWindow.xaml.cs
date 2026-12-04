@@ -72,6 +72,22 @@ public partial class MainWindow : Window
     private string _search = string.Empty;
     private bool _syncingCategorySelection;
 
+    /// <summary>顶部显示的版本号，取程序集信息版本（发布时由 -p:Version 注入）。</summary>
+    private static string AppVersion()
+    {
+        var assembly = typeof(MainWindow).Assembly;
+        var info = System.Reflection.CustomAttributeExtensions
+            .GetCustomAttribute<System.Reflection.AssemblyInformationalVersionAttribute>(assembly)?
+            .InformationalVersion;
+        if (string.IsNullOrWhiteSpace(info))
+        {
+            info = assembly.GetName().Version?.ToString(3) ?? "0.0.0";
+        }
+
+        var plus = info.IndexOf('+');
+        return plus > 0 ? info[..plus] : info;
+    }
+
     public MainWindow(DownloadManager manager, EndpointInfo endpoint)
     {
         InitializeComponent();
@@ -88,6 +104,7 @@ public partial class MainWindow : Window
         }
 
         _manager = manager;
+        VersionText.Text = $"v{AppVersion()}";
         TaskList.ItemsSource = _visible;
         SavePathText.Text = manager.DefaultSaveDirectory;
         TokenText.Text = endpoint.Token;
