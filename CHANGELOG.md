@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.2 (2026-12-04)
+
+**Windows (WPF): the task list renders every column again.**
+
+### Fixed
+- The task-row style replaced the `ListViewItem` template with a plain `ContentPresenter`, which bypassed `GridView` cell rendering: every row showed only `SwiftDL.App.TaskItemViewModel` and the icon, file name, progress bar, speed, remaining time, connections, priority, status pill and action buttons were all blank. The template now uses `GridViewRowPresenter` bound to `GridView.ColumnCollection`, so the columns render again.
+
+### Verified
+- Built and launched on Windows; screenshot shows icons, file names (`opencv_contrib_python-4.10.0…`, `paddlepaddle-3.3.1…`, `1.pdf`…), progress bars with `100.0%`, status pills and Open / Resume / Cancel buttons for the 7 restored tasks.
+
 ## 0.7.0 (2026-11-27)
 
 **Cross-platform desktop app: Linux and macOS (Apple Silicon + Intel).**

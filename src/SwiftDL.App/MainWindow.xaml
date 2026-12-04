@@ -138,7 +138,11 @@
                             <Grid>
                                 <Rectangle x:Name="Hover" Fill="{DynamicResource RowHover}" Opacity="0"/>
                                 <Rectangle x:Name="Sel" Fill="{DynamicResource RowSelected}" Opacity="0"/>
-                                <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
+                                <!-- GridView 行必须用 GridViewRowPresenter 渲染各列，否则整行只显示对象 ToString。 -->
+                                <GridViewRowPresenter Columns="{TemplateBinding GridView.ColumnCollection}"
+                                                      Content="{TemplateBinding Content}"
+                                                      HorizontalAlignment="Stretch"
+                                                      VerticalAlignment="Center"/>
                             </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
