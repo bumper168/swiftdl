@@ -508,6 +508,19 @@
                                             </DataTemplate>
                                         </GridViewColumn.CellTemplate>
                                     </GridViewColumn>
+                                    <GridViewColumn x:Name="ColSafety" Header="安全" Width="64">
+                                        <GridViewColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Border CornerRadius="9" Padding="7,3" HorizontalAlignment="Left"
+                                                        Background="{Binding SafetyBg}" VerticalAlignment="Center"
+                                                        ToolTip="{Binding SafetyTip}"
+                                                        Visibility="{Binding HasSafety, Converter={StaticResource BoolToVis}}">
+                                                    <TextBlock Text="{Binding SafetyText}" FontSize="11"
+                                                               Foreground="{Binding SafetyFg}"/>
+                                                </Border>
+                                            </DataTemplate>
+                                        </GridViewColumn.CellTemplate>
+                                    </GridViewColumn>
                                     <GridViewColumn x:Name="ColActions" Header="操作" Width="196">
                                         <GridViewColumn.CellTemplate>
                                             <DataTemplate>

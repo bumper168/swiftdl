@@ -38,6 +38,7 @@ public partial class SettingsWindow : Window
         TrackerAccelBox.IsChecked = current.TrackerAcceleration;
         ProxyBox.Text = current.ProxyUrl;
         ShutdownBox.IsChecked = current.ShutdownWhenDone;
+        BundledWarnBox.IsChecked = current.WarnBundledSoftware;
         UpdateCheckBox.IsChecked = current.UpdateCheckEnabled;
 
         ThemeBox.ItemsSource = ThemeManager.Themes.Select(theme => theme.Name).ToList();
@@ -74,6 +75,7 @@ public partial class SettingsWindow : Window
         SeedBox.Content = L10n.T("set_seed");
         TrackerAccelBox.Content = L10n.T("set_tracker");
         ShutdownBox.Content = L10n.T("set_shutdown");
+        BundledWarnBox.Content = L10n.T("risk_setting");
         ProxyLabel.Text = L10n.T("set_proxy");
         ProxyHint.Text = L10n.T("set_proxy_hint");
         ThemeLabel.Text = L10n.T("set_theme");
@@ -159,6 +161,7 @@ public partial class SettingsWindow : Window
             ? L10n.Languages[LanguageBox.SelectedIndex].Id
             : L10n.Zh;
         Result.ShutdownWhenDone = ShutdownBox.IsChecked == true;
+        Result.WarnBundledSoftware = BundledWarnBox.IsChecked == true;
         Result.UpdateCheckEnabled = UpdateCheckBox.IsChecked == true;
         Result.Normalize();
 

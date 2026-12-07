@@ -17,7 +17,7 @@ jobs:
   linux:
     name: Linux (x64)
     # 0.6.2 只是 Windows (WPF) 的修复版，跨平台桌面仍是 0.7.0，不随该 tag 重新打包。
-    if: github.ref_name != 'v0.6.2'
+    if: ${{ !startsWith(github.ref_name, 'v0.6.') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -50,7 +50,7 @@ jobs:
 
   macos:
     name: macOS (arm64 + x64)
-    if: github.ref_name != 'v0.6.2'
+    if: ${{ !startsWith(github.ref_name, 'v0.6.') }}
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -121,7 +121,7 @@ jobs:
 
   release:
     name: Attach to GitHub Release
-    if: github.ref_name != 'v0.6.2'
+    if: ${{ !startsWith(github.ref_name, 'v0.6.') }}
     needs: [linux]
     runs-on: ubuntu-latest
     steps:

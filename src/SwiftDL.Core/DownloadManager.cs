@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Diagnostics;
 using MonoTorrent;
 using SwiftDL.Core.Models;
+using SwiftDL.Core.Safety;
 using SwiftDL.Core.Storage;
 
 namespace SwiftDL.Core;
@@ -21,6 +22,7 @@ public sealed class DownloadManager : IDisposable
     private readonly ConcurrentDictionary<string, Task> _runningTasks = new();
     private readonly ConcurrentDictionary<string, byte> _pauseRequests = new();
     private readonly ConcurrentDictionary<string, byte> _cancelRequests = new();
+    private readonly ConcurrentDictionary<string, byte> _riskNotified = new();
     private readonly List<DownloadTask> _pending = new();
     private readonly object _gate = new();
     private readonly SemaphoreSlim _signal = new(0);
@@ -59,6 +61,9 @@ public sealed class DownloadManager : IDisposable
     /// <summary>任务从列表删除后触发，供界面移除对应行。</summary>
     public event EventHandler<DownloadTask>? TaskRemoved;
 
+    /// <summary>下载完成后发现安装包有捆绑软件风险时触发（每个任务只触发一次）。</summary>
+    public event EventHandler<DownloadTask>? InstallerRiskDetected;
+
     public IReadOnlyList<DownloadTask> Tasks =>
         _tasks.Values.OrderByDescending(task => task.CreatedAt).ToList();
 
@@ -94,6 +99,9 @@ public sealed class DownloadManager : IDisposable
             Priority = Math.Clamp(priority, DownloadTask.HighPriority, DownloadTask.LowPriority),
             ConnectionLimit = Math.Clamp(connectionLimit, 0, AppSettings.ConnectionLimit)
         };
+
+        // 下载前先按链接判断一次：命中第三方下载站时界面会先提示再开始。
+        task.Risk = InstallerAdvisor.AnalyzeUrl(task.Url, isTorrent ? null : Path.GetFileName(filePath));
 
         _tasks[task.Id] = task;
         Persist(task);
@@ -148,6 +156,8 @@ public sealed class DownloadManager : IDisposable
             Priority = Math.Clamp(priority, DownloadTask.HighPriority, DownloadTask.LowPriority),
             ConnectionLimit = Math.Clamp(connectionLimit, 0, AppSettings.ConnectionLimit)
         };
+
+        task.Risk = InstallerAdvisor.AnalyzeUrl(task.Url, isTorrent ? null : Path.GetFileName(filePath));
 
         _tasks[task.Id] = task;
         Persist(task);
@@ -553,6 +563,7 @@ public sealed class DownloadManager : IDisposable
         _settings.ShutdownWhenDone = updated.ShutdownWhenDone;
         _settings.UpdateCheckEnabled = updated.UpdateCheckEnabled;
         _settings.SkippedVersion = updated.SkippedVersion;
+        _settings.WarnBundledSoftware = updated.WarnBundledSoftware;
         _settings.Save();
 
         if (_downloadService is ISettingsAwareDownloadService aware)
@@ -642,6 +653,9 @@ public sealed class DownloadManager : IDisposable
             }
 
             _store.DeleteSegments(task.Id);
+
+            // 文件落地后再体检一次：数字签名、版本信息、是否夹带常见捆绑软件。
+            task.Risk = InstallerAdvisor.Merge(task.Risk, InstallerAdvisor.AnalyzeFile(task.FilePath));
         }
         catch (OperationCanceledException)
         {
@@ -674,6 +688,14 @@ public sealed class DownloadManager : IDisposable
 
             // 完成/失败/暂停的最终状态需要通知界面刷新。
             RaiseChanged(task);
+
+            // 安装包体检出现风险时单独提醒一次（每个任务只提醒一次）。
+            if (task.Status == DownloadStatus.Completed &&
+                task.Risk is { ShouldWarn: true } &&
+                _riskNotified.TryAdd(task.Id, 0))
+            {
+                InstallerRiskDetected?.Invoke(this, task);
+            }
         }
     }
 

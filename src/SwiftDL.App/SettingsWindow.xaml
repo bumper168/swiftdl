@@ -92,6 +92,8 @@
                       Content="BT 公共 Tracker 加速（推荐开启，自动补充 peer 来源）"/>
             <CheckBox x:Name="ShutdownBox" Margin="0,8,0,0"
                       Content="全部任务结束后自动关机"/>
+            <CheckBox x:Name="BundledWarnBox" Margin="0,8,0,0"
+                      Content="下载安装包时提醒捆绑软件风险（下载前判断下载站，下载后体检文件）"/>
         </StackPanel>
 
         <StackPanel Grid.Row="6" Margin="0,14,0,0">

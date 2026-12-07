@@ -7,6 +7,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using SwiftDL.Core;
 using SwiftDL.Core.Models;
+using SwiftDL.Core.Safety;
 
 namespace SwiftDL.App;
 
@@ -113,6 +114,7 @@ public partial class MainWindow : Window
         _manager.TaskAdded += OnTaskAdded;
         _manager.TaskChanged += OnTaskChanged;
         _manager.TaskRemoved += OnTaskRemoved;
+        _manager.InstallerRiskDetected += OnInstallerRiskDetected;
 
         // 启动或从托盘重新唤出窗口时，把剪贴板里的下载链接自动填入输入框。
         Loaded += (_, _) => FillFromClipboard();
@@ -157,6 +159,7 @@ public partial class MainWindow : Window
         ColConnections.Header = L10n.T("col_connections");
         ColPriority.Header = L10n.T("col_priority");
         ColStatus.Header = L10n.T("col_status");
+        ColSafety.Header = L10n.T("risk_col_safety");
         ColActions.Header = L10n.T("col_actions");
 
         EmptyTitle.Text = L10n.T("empty_title");
@@ -474,6 +477,16 @@ public partial class MainWindow : Window
 
         try
         {
+            // 下载前先做一次轻量体检：命中第三方下载站时让用户确认。
+            if (_manager.Settings.WarnBundledSoftware)
+            {
+                var risk = InstallerAdvisor.AnalyzeUrl(url);
+                if (risk.ShouldWarn && !ConfirmInstallerRisk(risk))
+                {
+                    return;
+                }
+            }
+
             _manager.Enqueue(url);
             UrlBox.Clear();
         }
@@ -482,6 +495,56 @@ public partial class MainWindow : Window
             System.Windows.MessageBox.Show(this, ex.Message, L10n.T("msg_create_failed"), MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
+
+    /// <summary>下载前提示：列出命中的证据，用户确认后才继续。</summary>
+    private bool ConfirmInstallerRisk(InstallerRiskReport risk)
+    {
+        var body = string.Join("\n· ", risk.Details()) + "\n\n" + L10n.T("risk_pre_body");
+        var result = System.Windows.MessageBox.Show(
+            this,
+            body,
+            L10n.T("risk_pre_title"),
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning,
+            MessageBoxResult.No);
+        return result == MessageBoxResult.Yes;
+    }
+
+    /// <summary>下载完成后体检出风险：提醒安装时取消捆绑项，并可直接打开文件所在目录。</summary>
+    private void OnInstallerRiskDetected(object? sender, DownloadTask task) =>
+        Dispatcher.InvokeAsync(() =>
+        {
+            if (!_manager.Settings.WarnBundledSoftware || task.Risk is not { ShouldWarn: true } risk)
+            {
+                return;
+            }
+
+            var body = string.Join("\n· ", risk.Details()) + "\n\n" + L10n.T("risk_post_body");
+            var result = System.Windows.MessageBox.Show(
+                this,
+                body,
+                L10n.T("risk_post_title"),
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning,
+                MessageBoxResult.No);
+
+            if (result != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            try
+            {
+                Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{task.FilePath}\"")
+                {
+                    UseShellExecute = true
+                });
+            }
+            catch (Exception)
+            {
+                // 资源管理器拉起失败不影响主流程。
+            }
+        });
 
     private void BatchButton_Click(object sender, RoutedEventArgs e)
     {

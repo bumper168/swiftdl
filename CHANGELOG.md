@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.6.3 (2026-12-07)
+
+**Windows (WPF): bundled-software warning for installer downloads.**
+
+### Added
+- **Pre-download check (`InstallerAdvisor.AnalyzeUrl`)**: the URL host is matched against a built-in list of 26 third-party download portals (华军软件园, 太平洋下载中心, ZOL, 天空下载, 下载吧, 非凡软件站, 2345, Softonic, Download.com, CNET, FileHippo, Softpedia, Uptodown, MajorGeeks, FileHorse …). A hit raises a `Warning`/`ThirdPartyPortal` report and `开始下载` asks for confirmation (default button is **否**) before anything is queued.
+- **Post-download check (`InstallerAdvisor.AnalyzeFile`)**: after the file lands it is inspected — `LooksLikeInstaller` (exe/msi/zip), Authenticode presence from the PE certificate table, `FileVersionInfo` company/product name, a 64 MB scan in both UTF-16LE and UTF-8 for 20 groups of known bundled-software names (2345 series, hao123, 360, 金山/猎豹, 驱动精灵/驱动人生, 百度, 腾讯管家/QQ 浏览器, 搜狗, 爱奇艺, 优酷, 搜狐视频, 暴风, 迅雷, 快压/好压, WPS, 中华万年历, Ask Toolbar, McAfee, Norton …) with the file's own brand excluded, and for zip archives the number of inner installers (≥2 → `MultipleInstallers`).
+- **Merge + escalation (`InstallerAdvisor.Merge`)**: evidence is unioned, level is the maximum; "portal + unsigned" upgrades to `Danger` (`UnsignedFromPortal`), a bundled-name hit is always `Danger`, several installers at least `Warning`. `DownloadManager` runs it again when the task completes and raises `InstallerRiskDetected` once per task; the window then offers to open the containing folder.
+- **UI**: a new 64 px `安全` column between `状态` and `操作` (green 安全 / grey 提示 / orange 风险 / red 危险, tooltip lists the evidence), a settings switch `下载安装包时提醒捆绑软件风险` (`AppSettings.WarnBundledSoftware`, default on), and 22 new `risk_*` localization keys in all 8 languages.
+
+### Verified
+- `dotnet build SwiftDL.slnx -c Release` — 0 warnings, 0 errors; `dotnet test` 79/79 pass (9 new `InstallerAdvisorTests`).
+- Live UI run: a `onlinedown.net` link pops the pre-download warning, accepting it shows `风险` in the `安全` column; the settings switch renders checked; the settings file keeps the value.
+
+### Notes
+- Windows only; the Avalonia build (`SwiftDL.Desktop`, 0.7.x) does not have this yet.
+
 ## 0.6.2 (2026-12-04)
 
 **Windows (WPF): the task list renders every column again.**

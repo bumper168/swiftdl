@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.IO;
 using System.Windows.Media;
 using SwiftDL.Core.Models;
+using SwiftDL.Core.Safety;
 using Brush = System.Windows.Media.Brush;
 
 namespace SwiftDL.App;
@@ -248,6 +249,49 @@ public sealed class TaskItemViewModel : INotifyPropertyChanged
         DownloadStatus.Paused => Brush("#A15C00"),
         _ => Brush("#5B647C")
     };
+
+    /// <summary>安装包体检结果，供「安全」列显示徽标与提示。</summary>
+    public InstallerRiskReport? Risk => _task.Risk;
+
+    /// <summary>只有判定为安装包时才显示安全徽标，普通文件列留空。</summary>
+    public bool HasSafety => _task.Risk is { IsInstaller: true };
+
+    public string SafetyText => _task.Risk?.LevelText ?? string.Empty;
+
+    public Brush SafetyBg => _task.Risk?.Level switch
+    {
+        InstallerRiskLevel.Danger => Brush("#FDECEE"),
+        InstallerRiskLevel.Warning => Brush("#FFF4E3"),
+        InstallerRiskLevel.Notice => Brush("#F0F3F9"),
+        _ => Brush("#E7F6EE")
+    };
+
+    public Brush SafetyFg => _task.Risk?.Level switch
+    {
+        InstallerRiskLevel.Danger => Brush("#C0323B"),
+        InstallerRiskLevel.Warning => Brush("#A15C00"),
+        InstallerRiskLevel.Notice => Brush("#5B647C"),
+        _ => Brush("#0E7A46")
+    };
+
+    public string SafetyTip
+    {
+        get
+        {
+            if (_task.Risk is not { IsInstaller: true } risk)
+            {
+                return string.Empty;
+            }
+
+            var details = risk.Details();
+            if (details.Count == 0)
+            {
+                details = [L10n.T("risk_safe_tip")];
+            }
+
+            return $"{risk.LevelText}：{FileName}\n· " + string.Join("\n· ", details);
+        }
+    }
 
     public bool CanPause => _task.Status is DownloadStatus.Queued or DownloadStatus.Downloading;
 

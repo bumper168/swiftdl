@@ -1,3 +1,5 @@
+using SwiftDL.Core.Safety;
+
 namespace SwiftDL.Core.Models;
 
 /// <summary>单个下载任务。字段由下载管理器在后台线程更新，界面层负责跨线程调度。</summary>
@@ -40,6 +42,9 @@ public sealed class DownloadTask
 
     /// <summary>BT 任务完成后是否正在做种（仅运行时状态，不持久化）。</summary>
     public bool IsSeeding { get; set; }
+
+    /// <summary>安装包捆绑软件体检结果：入队时按链接判断，下载完成后再按文件补充（不持久化）。</summary>
+    public InstallerRiskReport? Risk { get; set; }
 
     /// <summary>队列优先级，数值越小越先下载：1 高、3 普通、5 低。</summary>
     public int Priority { get; set; } = DownloadTask.NormalPriority;

@@ -53,6 +53,9 @@ public sealed class AppSettings
     /// <summary>用户点过“跳过此版本”的版本号，该版本不再提示。</summary>
     public string SkippedVersion { get; set; } = string.Empty;
 
+    /// <summary>下载安装包时提醒捆绑软件风险（下载前按下载站判断，下载后按文件体检）。</summary>
+    public bool WarnBundledSoftware { get; set; } = true;
+
     public static string DataDirectory => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
         "SwiftDL");
