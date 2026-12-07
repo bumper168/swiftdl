@@ -17,22 +17,36 @@ internal static class ShellReveal
             return;
         }
 
+        var target = filePath.Trim().Trim('"');
         try
         {
-            if (Directory.Exists(filePath))
+            // 相对路径直接交给 explorer 会被解析到“文档”，先补成绝对路径。
+            if (!System.IO.Path.IsPathRooted(target))
             {
-                Start($"\"{filePath}\"");
+                target = System.IO.Path.GetFullPath(target);
+            }
+        }
+        catch (Exception)
+        {
+            // 路径非法就保持原样，后面的存在性判断会兜底。
+        }
+
+        try
+        {
+            if (Directory.Exists(target))
+            {
+                Start($"\"{target}\"");
                 return;
             }
 
-            if (File.Exists(filePath))
+            if (File.Exists(target))
             {
-                Start($"/select,\"{filePath}\"");
+                Start($"/select,\"{target}\"");
                 return;
             }
 
             // 文件被移走/改名了：目录还在就打开目录，别让 explorer 跳到「文档」。
-            var directory = Path.GetDirectoryName(filePath);
+            var directory = Path.GetDirectoryName(target);
             if (!string.IsNullOrEmpty(directory) && Directory.Exists(directory))
             {
                 Start($"\"{directory}\"");
@@ -41,7 +55,7 @@ internal static class ShellReveal
 
             System.Windows.MessageBox.Show(
                 owner ?? System.Windows.Application.Current?.MainWindow,
-                L10n.T("msg_path_missing", filePath),
+                L10n.T("msg_path_missing", target),
                 L10n.T("msg_open_failed"),
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);

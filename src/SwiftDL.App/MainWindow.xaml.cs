@@ -634,13 +634,8 @@ public partial class MainWindow : Window
     /// <summary>全局设置里的保存目录变化后，刷新界面上的提示文本。</summary>
     public void RefreshSavePath() => SavePathText.Text = _manager.DefaultSaveDirectory;
 
-    private void OpenFolder_Click(object sender, RoutedEventArgs e)
-    {
-        Process.Start(new ProcessStartInfo("explorer.exe", $"\"{_manager.DefaultSaveDirectory}\"")
-        {
-            UseShellExecute = true
-        });
-    }
+    private void OpenFolder_Click(object sender, RoutedEventArgs e) =>
+        ShellReveal.Reveal(_manager.DefaultSaveDirectory, this);
 
     private void CopyToken_Click(object sender, RoutedEventArgs e)
     {

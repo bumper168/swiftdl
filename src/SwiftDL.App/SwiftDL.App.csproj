@@ -27,9 +27,9 @@
     <Description>开源多线程下载器：浏览器嗅探 HLS/DASH、BT 磁力、本地 REST API</Description>
     <Company>bumper168</Company>
     <Copyright>Copyright (c) 2026 bumper168 - MIT License</Copyright>
-    <Version>0.6.3</Version>
-    <AssemblyVersion>0.6.3.0</AssemblyVersion>
-    <FileVersion>0.6.3.0</FileVersion>
+    <Version>0.6.4</Version>
+    <AssemblyVersion>0.6.4.0</AssemblyVersion>
+    <FileVersion>0.6.4.0</FileVersion>
     <ApplicationIcon>Assets\swiftdl.ico</ApplicationIcon>
     <AppIconPath>Assets\swiftdl.ico</AppIconPath>
   </PropertyGroup>

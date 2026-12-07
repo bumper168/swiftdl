@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.6.4 (2026-12-07)
+
+**Windows (WPF): settings window is readable in Dark and Midnight again.**
+
+### Fixed
+- **深色 / 午夜蓝下设置页的复选框文字是黑的**：`CheckBox` 默认模板的文字取系统黑色（不跟随窗口前景），在深色底上等于看不见——「启动时自动恢复上次未完成的任务」「BT 公共 Tracker 加速」「下载安装包时提醒捆绑软件风险」等整行都是暗的。现在全局重绘 `CheckBox`：文字用主题 `TextPrimary`，勾选框用 `ControlBg`/`ControlBorder`，选中时填充强调色并画主题色对勾，悬停高亮，禁用半透明。同样的问题也存在于 `DownloadConfirmWindow` 与 `LinkGrabberWindow`，一并修好。
+- **次要说明文字太暗**：深色主题 `TextMuted` `#8B94A8 → #A9B3C7`，午夜蓝 `#7E8CA8 → #A3B0CC`，`0 表示不限速…`、`示例：http://127.0.0.1:7890…`、底部说明这类灰字现在能看清，但仍弱于正文。
+- **「打开所在文件夹」再补一层兜底**：路径先去掉首尾空格与引号，相对路径补成绝对路径再判断，避免 `explorer.exe` 把相对路径解析到「文档」；工具栏的「打开文件夹」也改走同一套逻辑，不再可能悄悄跳到别处。
+
+### Verified
+- `dotnet build SwiftDL.slnx -c Release` — 0 warnings, 0 errors；`dotnet test` 79/79 pass。
+- 离屏渲染 `SettingsWindow`：Dark 与 Midnight 两套主题下复选框标签最亮像素均为 `rgb(233,236,243)` / `rgb(230,236,250)`（= `TextPrimary`），说明文字为 `TextMuted` 提亮后的值，正文/说明/复选框/下拉框全部可读。
+
+### Notes
+- Windows only; the Avalonia build (`SwiftDL.Desktop`, 0.7.x) does not have this yet.
+
 ## 0.6.3 (2026-12-07)
 
 **Windows (WPF): bundled-software warning for installer downloads.**
