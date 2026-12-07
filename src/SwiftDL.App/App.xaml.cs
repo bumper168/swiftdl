@@ -37,6 +37,37 @@ public partial class App : System.Windows.Application
     private DispatcherTimer? _updateTimer;
     private bool _updatePrompting;
 
+    /// <summary>开发辅助：把设置窗口离屏渲染成 PNG，用来核对各主题下的文字对比度。</summary>
+    private static void RenderSettingsShot(AppSettings settings, string path)
+    {
+        var window = new SettingsWindow(settings)
+        {
+            ShowActivated = false,
+            ShowInTaskbar = false,
+            WindowStartupLocation = WindowStartupLocation.Manual,
+            Left = -12000,
+            Top = -12000
+        };
+
+        window.Show();
+        window.UpdateLayout();
+
+        var width = (int)Math.Ceiling(window.ActualWidth);
+        var height = (int)Math.Ceiling(window.ActualHeight);
+        var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(
+            width * 2, height * 2, 192, 192, System.Windows.Media.PixelFormats.Pbgra32);
+        bitmap.Render(window);
+
+        var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+        encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+        using (var stream = File.Create(path))
+        {
+            encoder.Save(stream);
+        }
+
+        window.Close();
+    }
+
     /// <summary>当前程序版本（0.6.0 这类三段式），用于与 GitHub Release 比较。</summary>
     public static string CurrentVersion
     {
@@ -76,6 +107,14 @@ public partial class App : System.Windows.Application
         L10n.Set(settings.Language);
         ThemeManager.Apply(settings.Theme);
         Directory.CreateDirectory(settings.SaveDirectory);
+
+        // 开发用：离屏渲染设置窗口做配色核对（--render-settings=<png>）。
+        if (e.Args.FirstOrDefault(arg => arg.StartsWith("--render-settings=", StringComparison.OrdinalIgnoreCase)) is { } renderArg)
+        {
+            RenderSettingsShot(settings, renderArg["--render-settings=".Length..]);
+            Shutdown();
+            return;
+        }
 
         var store = new DownloadStore(Path.Combine(AppSettings.DataDirectory, "swiftdl.db"));
         _dispatcher = new DownloadDispatcher(settings, store);

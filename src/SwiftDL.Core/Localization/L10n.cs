@@ -151,6 +151,7 @@ public static class L10n
         Add("word_file", "已下载的文件", "downloaded file", "скачанный файл", "fichier téléchargé", "heruntergeladene Datei", "الملف الذي تم تنزيله", "archivo descargado", "arquivo baixado");
         Add("msg_create_failed", "无法创建任务", "Cannot create task", "Не удалось создать задачу", "Impossible de créer la tâche", "Aufgabe kann nicht erstellt werden", "تعذّر إنشاء المهمة", "No se pudo crear la tarea", "Não foi possível criar a tarefa");
         Add("msg_open_failed", "无法打开", "Cannot open", "Не удалось открыть", "Impossible d'ouvrir", "Öffnen nicht möglich", "تعذّر الفتح", "No se pudo abrir", "Não foi possível abrir");
+        Add("msg_path_missing", "文件已经不在了，可能被移动、重命名或删除：\\n{0}", "The file is gone — it may have been moved, renamed or deleted:\\n{0}", "Файл отсутствует: возможно, он перемещён, переименован или удалён:\\n{0}", "Le fichier n'existe plus : déplacé, renommé ou supprimé :\\n{0}", "Die Datei ist nicht mehr vorhanden – verschoben, umbenannt oder gelöscht:\\n{0}", "الملف غير موجود: ربما نُقل أو أُعيدت تسميته أو حُذف:\\n{0}", "El archivo ya no existe: puede haberse movido, renombrado o eliminado:\\n{0}", "O arquivo não existe mais: pode ter sido movido, renomeado ou excluído:\\n{0}");
 
         // 批量链接窗口
         Add("lg_title", "批量添加链接", "Add links in batch", "Пакетное добавление ссылок", "Ajouter des liens en lot", "Links stapelweise hinzufügen", "إضافة روابط دفعة واحدة", "Añadir enlaces en lote", "Adicionar links em lote");

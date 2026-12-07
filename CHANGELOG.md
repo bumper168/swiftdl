@@ -10,9 +10,14 @@
 - **Merge + escalation (`InstallerAdvisor.Merge`)**: evidence is unioned, level is the maximum; "portal + unsigned" upgrades to `Danger` (`UnsignedFromPortal`), a bundled-name hit is always `Danger`, several installers at least `Warning`. `DownloadManager` runs it again when the task completes and raises `InstallerRiskDetected` once per task; the window then offers to open the containing folder.
 - **UI**: a new 64 px `安全` column between `状态` and `操作` (green 安全 / grey 提示 / orange 风险 / red 危险, tooltip lists the evidence), a settings switch `下载安装包时提醒捆绑软件风险` (`AppSettings.WarnBundledSoftware`, default on), and 22 new `risk_*` localization keys in all 8 languages.
 
+### Fixed
+- **「打开所在文件夹」跳到了「文档」**：`explorer.exe /select,` 遇到不存在的路径时会退回系统默认文件夹，看起来像是打开了错误位置。现在先判断路径：文件在就选中文件，文件没了但目录还在就打开目录，两者都不存在则明确提示「文件已经不在了」，不再默默跳到别处。
+- **深色 / 午夜蓝主题下设置页下拉框文字看不见**：默认 `ComboBox` 模板的下拉弹层用系统白色背景，而选项文字继承了窗口的浅色前景，展开后就是白底白字。现在下拉框按主题重绘（深色底 + 主题文字 + 悬停/选中高亮），浅色主题不受影响。
+
 ### Verified
 - `dotnet build SwiftDL.slnx -c Release` — 0 warnings, 0 errors; `dotnet test` 79/79 pass (9 new `InstallerAdvisorTests`).
 - Live UI run: a `onlinedown.net` link pops the pre-download warning, accepting it shows `风险` in the `安全` column; the settings switch renders checked; the settings file keeps the value.
+- Settings window rendered offscreen under the Dark theme: every label, checkbox and both combo boxes now read as light text on the dark background.
 
 ### Notes
 - Windows only; the Avalonia build (`SwiftDL.Desktop`, 0.7.x) does not have this yet.

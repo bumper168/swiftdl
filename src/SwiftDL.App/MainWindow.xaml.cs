@@ -533,17 +533,7 @@ public partial class MainWindow : Window
                 return;
             }
 
-            try
-            {
-                Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{task.FilePath}\"")
-                {
-                    UseShellExecute = true
-                });
-            }
-            catch (Exception)
-            {
-                // 资源管理器拉起失败不影响主流程。
-            }
+            ShellReveal.Reveal(task.FilePath, this);
         });
 
     private void BatchButton_Click(object sender, RoutedEventArgs e)
@@ -754,17 +744,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        try
-        {
-            var arguments = Directory.Exists(item.FilePath)
-                ? $"\"{item.FilePath}\""
-                : $"/select,\"{item.FilePath}\"";
-            Process.Start(new ProcessStartInfo("explorer.exe", arguments) { UseShellExecute = true });
-        }
-        catch (Exception ex)
-        {
-            System.Windows.MessageBox.Show(this, ex.Message, L10n.T("msg_open_failed"), MessageBoxButton.OK, MessageBoxImage.Warning);
-        }
+        ShellReveal.Reveal(item.FilePath, this);
     }
 
     private void CtxCopyUrl_Click(object sender, RoutedEventArgs e)
