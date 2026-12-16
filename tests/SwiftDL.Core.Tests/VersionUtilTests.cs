@@ -51,4 +51,59 @@ public sealed class VersionUtilTests
 
         Assert.Equal("SwiftDL-0.6.0-win-x64.zip", UpdateChecker.SelectAsset(release)?.Name);
     }
+
+    [Fact]
+    public void SelectAssetSkipsAssetsForOtherPlatforms()
+    {
+        var release = new UpdateRelease(
+            "0.7.0",
+            "v0.7.0",
+            "0.7.0",
+            "notes",
+            "https://github.com/bumper168/swiftdl/releases/tag/v0.7.0",
+            null,
+            [
+                new UpdateAsset("SwiftDL-0.7.0-macos-arm64.zip", "https://example.com/mac.zip", 100),
+                new UpdateAsset("SwiftDL-0.7.0-linux-x64.tar.gz", "https://example.com/linux.tar.gz", 100),
+                new UpdateAsset("SwiftDL-0.7.0-win-x64.zip", "https://example.com/win.zip", 100)
+            ]);
+
+        Assert.Equal("SwiftDL-0.7.0-win-x64.zip", UpdateChecker.SelectAsset(release)?.Name);
+    }
+
+    [Fact]
+    public void SelectAssetReturnsNull_WhenOnlyOtherPlatformsPublished()
+    {
+        var release = new UpdateRelease(
+            "0.7.0",
+            "v0.7.0",
+            "0.7.0",
+            "notes",
+            "https://github.com/bumper168/swiftdl/releases/tag/v0.7.0",
+            null,
+            [
+                new UpdateAsset("SwiftDL-0.7.0-macos-arm64.zip", "https://example.com/mac.zip", 100),
+                new UpdateAsset("SwiftDL-0.7.0-linux-x64.tar.gz", "https://example.com/linux.tar.gz", 100)
+            ]);
+
+        Assert.Null(UpdateChecker.SelectAsset(release));
+    }
+
+    [Fact]
+    public void SelectAssetIgnoresSignatureFiles()
+    {
+        var release = new UpdateRelease(
+            "0.6.7",
+            "v0.6.7",
+            "0.6.7",
+            "notes",
+            "https://github.com/bumper168/swiftdl/releases/tag/v0.6.7",
+            null,
+            [
+                new UpdateAsset("SwiftDL-0.6.7-win-x64.zip.sig", "https://example.com/win.zip.sig", 88),
+                new UpdateAsset("SwiftDL-0.6.7-win-x64.zip", "https://example.com/win.zip", 100)
+            ]);
+
+        Assert.Equal("SwiftDL-0.6.7-win-x64.zip", UpdateChecker.SelectAsset(release)?.Name);
+    }
 }

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.6.8 (未发布)
+
+**更新检查现在按系统和 CPU 架构挑包，Windows 客户端不会再被塞一个 macOS/Linux 的包。**
+
+### Fixed
+- **跨平台混发时选错更新包**：`UpdateChecker.SelectAsset` 以前只按「有 setup.exe 就先用，否则拿第一个 zip」的规则抓资产，遇到同一个 Release 里同时有 Windows / macOS / Linux 包的版本（比如 0.7.0），Windows 客户端会把 macOS 的 zip 当更新包下载，接着验签或解压必然失败。现在先按当前系统和架构过滤：文件名里明确写了别的系统（`macos` / `osx` / `darwin` / `linux`，mac/Linux 上反过来排除 `windows` / `win-`）或别的架构（`arm64` / `aarch64` 与 `x64` / `x86_64` 互斥）的资产直接跳过；`.sig` 也不会被当成安装包；没写平台标识的老资产照旧可用。
+- 新增 3 个单元测试：跨平台混发只挑本平台、只有别的平台时返回 null、签名文件不参与选择。
+
+### 说明
+- 这一版只有代码和测试，**没有重新打包发布**；下一次发版时生效。
+
 ## 0.6.7 (2026-12-16)
 
 **Windows: the status column no longer sticks on "排队中" while the app is busy connecting, and a dead connection can't block the queue forever.**

@@ -241,14 +241,57 @@ public sealed class UpdateChecker
         return assets;
     }
 
-    /// <summary>优先取安装包，其次取 portable zip。</summary>
+    /// <summary>优先取本平台的安装包，其次取本平台的 portable zip；别的系统、别的架构的包一律不碰。</summary>
     public static UpdateAsset? SelectAsset(UpdateRelease release)
     {
-        return release.Assets.FirstOrDefault(asset =>
+        var candidates = release.Assets.Where(asset => IsForCurrentPlatform(asset.Name)).ToList();
+
+        return candidates.FirstOrDefault(asset =>
                    asset.Name.Contains("setup", StringComparison.OrdinalIgnoreCase) &&
                    asset.Name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
-               ?? release.Assets.FirstOrDefault(asset =>
+               ?? candidates.FirstOrDefault(asset =>
                    asset.Name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>
+    /// 按文件名判断这份资产是不是给当前系统的：明确写了别的系统/别的架构就排除，
+    /// 没写平台的老资产保留（否则老版本发布的历史包会被判成不可用）。
+    /// </summary>
+    private static bool IsForCurrentPlatform(string name)
+    {
+        var lower = name.ToLowerInvariant();
+
+        // 签名文件不是安装包本体。
+        if (lower.EndsWith(".sig", StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        var foreign = OperatingSystem.IsWindows()
+            ? new[] { "macos", "osx", "darwin", "linux" }
+            : OperatingSystem.IsMacOS()
+                ? new[] { "windows", "win32", "win64", "win-", "linux" }
+                : new[] { "windows", "win32", "win64", "win-", "macos", "osx", "darwin" };
+
+        if (foreign.Any(token => lower.Contains(token, StringComparison.Ordinal)))
+        {
+            return false;
+        }
+
+        // 架构也要对得上：x64 客户端别拿 arm64 的包（反之亦然）。
+        var isArm = System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture
+            == System.Runtime.InteropServices.Architecture.Arm64;
+        if (lower.Contains("arm64", StringComparison.Ordinal) || lower.Contains("aarch64", StringComparison.Ordinal))
+        {
+            return isArm;
+        }
+
+        if (lower.Contains("x64", StringComparison.Ordinal) || lower.Contains("x86_64", StringComparison.Ordinal))
+        {
+            return !isArm;
+        }
+
+        return true;
     }
 
     private sealed class ReleaseDto
