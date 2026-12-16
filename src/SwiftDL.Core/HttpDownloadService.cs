@@ -26,6 +26,9 @@ public sealed class HttpDownloadService : IDownloadService, ISettingsAwareDownlo
     private const int SaveIntervalMs = 2000;
     private const long MinSplitRemaining = 1L * 1024 * 1024;
 
+    /// <summary>等服务器响应头的上限。超时即放弃，避免任务长期卡在连接中占用磁盘名额。</summary>
+    private static readonly TimeSpan ProbeTimeout = TimeSpan.FromSeconds(60);
+
     /// <summary>当前应使用的读块大小：限速时用小读块，不限速时用大读块减少系统调用。</summary>
     private int CurrentBufferSize => _settings.SpeedLimitKBps > 0 ? ThrottledBufferSize : BufferSize;
 
@@ -168,11 +171,27 @@ public sealed class HttpDownloadService : IDownloadService, ISettingsAwareDownlo
 
     private async Task<MediaKind> ProbeAsync(DownloadTask task, CancellationToken cancellationToken)
     {
+        // 等响应头必须有上限：否则遇到只握手、不回数据的服务器，任务会无限卡在
+        // 「连接中」，同时一直占着所在磁盘的并发名额，后面新加的任务就会永远排队。
+        using var probeCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        probeCts.CancelAfter(ProbeTimeout);
+
         using var request = new HttpRequestMessage(HttpMethod.Get, task.Url);
         ApplyHeaders(request, task.RequestHeaders);
         request.Headers.Range = new RangeHeaderValue(0, 0);
 
-        using var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+        HttpResponseMessage response;
+        try
+        {
+            response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, probeCts.Token)
+                .ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            throw new HttpRequestException($"服务器 {ProbeTimeout.TotalSeconds:0} 秒内没有响应，已放弃本次连接。");
+        }
+
+        using var probeResponse = response;
 
         // 签名 URL 可能没有 .m3u8/.mpd 后缀，需要靠 Content-Type 识别。
         var mediaKind = MediaDetector.FromContentType(response.Content.Headers.ContentType?.MediaType);

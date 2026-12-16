@@ -68,6 +68,47 @@ public partial class App : System.Windows.Application
         window.Close();
     }
 
+    /// <summary>开发用：离屏渲染主窗口，核对列表状态文案与配色（--render-main）。</summary>
+    private static void RenderMainShot(AppSettings settings, string path, bool demo)
+    {
+        var store = new DownloadStore(Path.Combine(AppSettings.DataDirectory, "swiftdl.db"));
+        var manager = new DownloadManager(new DownloadDispatcher(settings, store), store, settings);
+        var window = new MainWindow(manager, EndpointInfo.LoadOrCreate())
+        {
+            ShowActivated = false,
+            ShowInTaskbar = false,
+            WindowStartupLocation = WindowStartupLocation.Manual,
+            Left = -12000,
+            Top = -12000,
+            Width = 1280,
+            Height = 760
+        };
+
+        window.Show();
+        if (demo)
+        {
+            // 模拟「已经离开队列、但服务器还没回数据」的一瞬间。
+            window.AddDemoTaskForRender(DownloadStatus.Downloading, 0, 0, 0);
+        }
+
+        window.UpdateLayout();
+
+        var width = (int)Math.Ceiling(window.ActualWidth);
+        var height = (int)Math.Ceiling(window.ActualHeight);
+        var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(
+            width * 2, height * 2, 192, 192, System.Windows.Media.PixelFormats.Pbgra32);
+        bitmap.Render(window);
+
+        var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+        encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+        using (var stream = File.Create(path))
+        {
+            encoder.Save(stream);
+        }
+
+        window.Close();
+    }
+
     /// <summary>当前程序版本（0.6.0 这类三段式），用于与 GitHub Release 比较。</summary>
     public static string CurrentVersion
     {
@@ -112,6 +153,17 @@ public partial class App : System.Windows.Application
         if (e.Args.FirstOrDefault(arg => arg.StartsWith("--render-settings=", StringComparison.OrdinalIgnoreCase)) is { } renderArg)
         {
             RenderSettingsShot(settings, renderArg["--render-settings=".Length..]);
+            Shutdown();
+            return;
+        }
+
+        // 开发用：离屏渲染主窗口做界面核对（--render-main=<png>，加 --render-demo 放一条「连接中」演示任务）。
+        if (e.Args.FirstOrDefault(arg => arg.StartsWith("--render-main=", StringComparison.OrdinalIgnoreCase)) is { } renderMainArg)
+        {
+            RenderMainShot(
+                settings,
+                renderMainArg["--render-main=".Length..],
+                e.Args.Any(arg => arg.Equals("--render-demo", StringComparison.OrdinalIgnoreCase)));
             Shutdown();
             return;
         }
@@ -484,6 +536,12 @@ public partial class App : System.Windows.Application
         var asset = UpdateChecker.SelectAsset(release)
             ?? throw new InvalidOperationException(L10n.T("upd_failed", "no asset"));
 
+        // 只从 GitHub 的发布域名下载：地址被换成别的主机就不装。
+        if (!UpdateTrust.IsTrustedUrl(asset.Url, out var urlReason))
+        {
+            throw new InvalidOperationException(L10n.T("upd_failed", urlReason));
+        }
+
         _updateHttp ??= new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
 
         var directory = Path.Combine(
@@ -491,7 +549,7 @@ public partial class App : System.Windows.Application
             "SwiftDL",
             "updates");
         Directory.CreateDirectory(directory);
-        var file = Path.Combine(directory, asset.Name);
+        var file = Path.Combine(directory, UpdateTrust.SafeFileName(asset.Name));
 
         using var response = await _updateHttp.GetAsync(asset.Url, HttpCompletionOption.ResponseHeadersRead);
         response.EnsureSuccessStatusCode();
@@ -526,6 +584,40 @@ public partial class App : System.Windows.Application
         if (total > 0 && new FileInfo(file).Length != total)
         {
             throw new InvalidOperationException($"size mismatch: {new FileInfo(file).Length}/{total}");
+        }
+
+        // 签名校验：包名.sig 是用发布私钥签的 SHA-256 摘要。取不到或验不过，一律不执行。
+        var digest = UpdateTrust.HashFile(file);
+        string? signatureText = null;
+        try
+        {
+            using var sigResponse = await _updateHttp.GetAsync(asset.Url + ".sig");
+            if (sigResponse.IsSuccessStatusCode)
+            {
+                signatureText = await sigResponse.Content.ReadAsStringAsync();
+            }
+        }
+        catch (Exception)
+        {
+            // 拿不到签名按「未签名」处理，下面会拒绝安装。
+        }
+
+        if (!UpdateTrust.VerifyDigest(digest, signatureText))
+        {
+            try
+            {
+                File.Delete(file);
+            }
+            catch
+            {
+                // 删不掉也不影响：反正不会被执行。
+            }
+
+            throw new InvalidOperationException(L10n.T(
+                "upd_failed",
+                signatureText is null
+                    ? "该版本未提供签名，已拒绝自动安装"
+                    : "更新包签名校验失败，文件可能被替换"));
         }
 
         if (file.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))

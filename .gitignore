@@ -21,6 +21,11 @@ swiftdl.db
 swiftdl.db-journal
 swiftdl.db-wal
 
+# ---- 签名私钥（绝不能提交，丢了就没法发新版） ----
+.keys/
+*.pem
+*.sig
+
 # ---- 工具与临时文件 ----
 /tools/
 /updates/

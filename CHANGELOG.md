@@ -1,5 +1,56 @@
 # Changelog
 
+## 0.6.7 (2026-12-16)
+
+**Windows: the status column no longer sticks on "排队中" while the app is busy connecting, and a dead connection can't block the queue forever.**
+
+### Fixed
+- **慢链接上一直显示「排队中」**：任务其实早就离开队列去连服务器了，但 `DownloadManager.RunTaskAsync` 把状态改成 `Downloading` 之后没有立即通知界面；而真正开始接收数据前还要先探测 URL（等服务器响应头），这段期间没有任何进度回调，界面就一直停在入队时的「排队中」。现在状态一变就立刻通知，列表马上刷新。
+- **探测响应头加了 60 秒上限**：以前等响应头没有超时，遇到只握手、不返回数据的服务器，任务会无限挂着，同时一直占着所在磁盘的并发名额，之后新加的任务就会真的排队而且永远排不到。现在超时即按失败退出，把名额让出来。
+
+### Added
+- **新增「连接中」状态**：已经离开队列、但还没收到第一个字节（等响应头 / 取种子元数据）时显示「连接中」，不再和真正的排队混在一起；同步补了 8 种语言的文案。
+- 开发自检开关 `--render-main=<png>`：离屏渲染主窗口，改完界面配色或状态文案可以直接出图核对。
+
+### Changed
+- 状态列文案改走 `L10n`，切界面语言时状态列也会跟着变（以前固定中文）。
+
+### Verified
+- `dotnet build` 0 warnings / 0 errors；`dotnet test` 105/105 pass。
+- 午夜蓝主题离屏渲染核对：「连接中」与其它状态文案清晰可见。
+
+## 0.6.6 (2026-12-13)
+
+**Windows: downloads now queue per physical disk, and the app reports its own version correctly.**
+
+### Added
+- **按物理磁盘限流（`Core/Scheduling/VolumeGate.cs`）**：以前只限制全局并发数，同一块盘上的多个任务照抢不误。现在用 `IOCTL_VOLUME_GET_VOLUME_DISK_EXTENTS` 把盘符映射到**物理磁盘号**（C/D/E/F 是同一块 SSD 时算一块盘），再用 `StorageDeviceSeekPenaltyProperty` 判断是否机械盘：机械盘 / U 盘 / 网络盘 → 同盘同时只跑 1 个任务；固态盘 → 不限流。识别失败一律按「不限」处理，不会因为查不到就限制用户。
+- **队列不会再被一块盘堵死**：`TakeNext()` 会跳过已排满的磁盘，先挑别的盘上的任务；队列里还有任务但盘都排满时，调度器让出全局名额等 200ms 再试，而不是空转。
+- 新增 8 个 `VolumeGate` 单元测试（同卷轮流、跨盘符共用物理盘额度、识别失败回退、非法路径不抛异常等）。
+
+### Fixed
+- **程序自报版本号永远是 0.6.4**：`CurrentVersion` 读的是 `AssemblyVersion`，而 csproj 把它写死成 `0.6.4.0`，`publish.ps1` 的 `-p:Version=` 覆盖不到。后果是发了新版之后程序仍认为自己在旧版本上，会无限提示更新。现在 `AssemblyVersion` / `FileVersion` 都从 `$(Version)` 派生，发布时只改一处即可。
+
+### Verified
+- `dotnet build` 0 warnings / 0 errors；`dotnet test` 105/105 pass。
+- 本机实测：C/D/E/F 四个盘符均映射到物理盘 #0，`IncursSeekPenalty=false`（正确识别为固态盘，因此不触发限流）。
+
+## 0.6.5 (2026-12-13)
+
+**Windows: update packages are now signature-checked before running, and the task list refreshes in one batch.**
+
+### Added
+- **更新包签名校验（`Core/Updates/UpdateTrust.cs`）**：发布脚本用本机 ECDSA P-256 私钥对安装包的 SHA-256 摘要签名，产出 `<包名>.sig`；客户端内嵌公钥，下载后验签，取不到签名或验不过一律删文件并拒绝执行。这样即使 Release 被换成别的 exe，没有私钥也签不出能通过的包。
+- **下载地址白名单**：更新包只接受 `https` 且主机为 `github.com` / `objects.githubusercontent.com` / `release-assets.githubusercontent.com` 等 GitHub 发布域名，防止被引到第三方主机。
+- **文件名消毒**：Release 资产名先经 `SafeFileName` 去掉目录与非法字符，避免 `..\..\` 这类名字把文件写到程序目录之外。
+
+### Changed
+- **任务列表合并刷新**：进度事件原来每来一次就 `Dispatcher.InvokeAsync` 进 UI 线程整行重绑再全表重算统计；现在改为登记 + 80ms 定时泵，一批刷一次。多任务高并发时滚动明显更跟手。
+
+### Verified
+- 签名链路实测：原文件验签 `True`，改动一个字节后 `False`。
+- `dotnet test`：79 → 103 通过（新增 `UpdateTrustTests`）。
+
 ## 0.6.4 (2026-12-07)
 
 **Windows (WPF): settings window is readable in Dark and Midnight again.**

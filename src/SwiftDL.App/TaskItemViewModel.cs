@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.IO;
 using System.Windows.Media;
+using SwiftDL.Core.Localization;
 using SwiftDL.Core.Models;
 using SwiftDL.Core.Safety;
 using Brush = System.Windows.Media.Brush;
@@ -127,14 +128,22 @@ public sealed class TaskItemViewModel : INotifyPropertyChanged
 
     public string StatusText => _task.Status switch
     {
-        DownloadStatus.Queued => "排队中",
-        DownloadStatus.Downloading => "下载中",
-        DownloadStatus.Paused => "已暂停",
-        DownloadStatus.Completed => _task.IsSeeding ? "做种中" : "已完成",
-        DownloadStatus.Failed => "失败",
-        DownloadStatus.Canceled => "已取消",
+        DownloadStatus.Queued => L10n.T("st_queued"),
+        // 已经离开队列、但还在探测 URL / 等服务器响应头：显示「连接中」，
+        // 别再沿用「排队中」，否则慢链接上看起来像卡在队列里。
+        DownloadStatus.Downloading => IsWaitingForServer ? L10n.T("st_connecting") : L10n.T("st_downloading"),
+        DownloadStatus.Paused => L10n.T("st_paused"),
+        DownloadStatus.Completed => _task.IsSeeding ? L10n.T("st_seeding") : L10n.T("st_completed"),
+        DownloadStatus.Failed => L10n.T("st_failed"),
+        DownloadStatus.Canceled => L10n.T("st_canceled"),
         _ => "-"
     };
+
+    /// <summary>已开始执行但还没拿到任何数据（握手 / 等首字节 / 获取种子元数据）。</summary>
+    private bool IsWaitingForServer =>
+        _task.DownloadedBytes <= 0 &&
+        _task.SpeedBytesPerSecond <= 0 &&
+        _task.ConnectionCount <= 0;
 
     /// <summary>侧栏「全部/下载中/已完成/未完成/失败」筛选用的分组键。</summary>
     public string StatusCategory => _task.Status switch

@@ -263,6 +263,8 @@ public static class L10n
         Add("st_completed", "已完成", "Completed", "Готово", "Terminé", "Abgeschlossen", "مكتمل", "Completado", "Concluído");
         Add("st_failed", "失败", "Failed", "Ошибка", "Échec", "Fehlgeschlagen", "فشل", "Fallido", "Falhou");
         Add("st_canceled", "已取消", "Canceled", "Отменено", "Annulé", "Abgebrochen", "أُلغي", "Cancelado", "Cancelado");
+        Add("st_connecting", "连接中", "Connecting", "Подключение", "Connexion", "Verbinde", "جارٍ الاتصال", "Conectando", "Conectando");
+        Add("st_seeding", "做种中", "Seeding", "Раздача", "Partage", "Seede", "جارٍ البذر", "Sembrando", "Semeando");
         Add("cat_all", "全部", "All", "Все", "Tout", "Alle", "الكل", "Todo", "Todos");
         Add("cat_active", "下载中", "Active", "Активные", "En cours", "Aktiv", "نشط", "Activos", "Ativos");
         Add("cat_queued", "队列", "Queue", "Очередь", "File d'attente", "Warteschlange", "قائمة الانتظار", "Cola", "Fila");

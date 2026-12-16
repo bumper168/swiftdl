@@ -3,6 +3,7 @@ using System.Diagnostics;
 using MonoTorrent;
 using SwiftDL.Core.Models;
 using SwiftDL.Core.Safety;
+using SwiftDL.Core.Scheduling;
 using SwiftDL.Core.Storage;
 
 namespace SwiftDL.Core;
@@ -26,6 +27,9 @@ public sealed class DownloadManager : IDisposable
     private readonly List<DownloadTask> _pending = new();
     private readonly object _gate = new();
     private readonly SemaphoreSlim _signal = new(0);
+
+    /// <summary>同一块磁盘上的并发写入限制：机械盘 / U 盘一次只下一个，避免磁头来回跳。</summary>
+    private readonly VolumeGate _volumes = new();
 
     private readonly object _slotGate = new();
     private int _active;
@@ -348,8 +352,19 @@ public sealed class DownloadManager : IDisposable
                 if (task is null)
                 {
                     ReleaseSlot();
+
+                    // 队列没空但目标盘都排满了：等一会儿再看，别空转占着全局名额。
+                    if (HasPending())
+                    {
+                        await Task.Delay(TimeSpan.FromMilliseconds(200), cancellationToken);
+                        _signal.Release();
+                    }
+
                     continue;
                 }
+
+                // 占住这块盘的名额；任务结束（完成/失败/取消）时释放。
+                var volumeLease = _volumes.Enter(task.FilePath);
 
                 var runner = Task.Run(() => RunTaskAsync(task, cancellationToken), CancellationToken.None);
                 _runningTasks[task.Id] = runner;
@@ -357,6 +372,7 @@ public sealed class DownloadManager : IDisposable
                     completed =>
                     {
                         _runningTasks.TryRemove(task.Id, out _);
+                        volumeLease?.Dispose();
                         ReleaseSlot();
                     },
                     CancellationToken.None,
@@ -590,6 +606,7 @@ public sealed class DownloadManager : IDisposable
 
         _store.Dispose();
         _signal.Dispose();
+        _volumes.Dispose();
     }
 
     private async Task RunTaskAsync(DownloadTask task, CancellationToken appToken)
@@ -601,6 +618,10 @@ public sealed class DownloadManager : IDisposable
         task.ErrorMessage = null;
         task.SpeedBytesPerSecond = 0;
         Persist(task);
+
+        // 立刻通知界面：从这里到第一次进度回调之间还要探测 URL、等服务器响应头，
+        // 慢链接上可能要好几秒。不通知的话界面会一直停在「排队中」，看起来像是卡在队列里。
+        RaiseChanged(task);
 
         var lastBytes = task.DownloadedBytes;
         var speedWatch = Stopwatch.StartNew();
@@ -844,18 +865,39 @@ public sealed class DownloadManager : IDisposable
                 return null;
             }
 
-            var task = _pending[0];
-            for (var i = 1; i < _pending.Count; i++)
+            DownloadTask? task = null;
+            foreach (var candidate in _pending)
             {
-                // 优先级数值小的先下；同优先级保持创建顺序。
-                if (_pending[i].Priority < task.Priority)
+                // 目标盘的名额已经用完：跳过它，让别的盘上的任务先走，
+                // 免得一个塞满的盘把整条队列堵住。
+                if (!_volumes.HasCapacity(candidate.FilePath))
                 {
-                    task = _pending[i];
+                    continue;
                 }
+
+                // 优先级数值小的先下；同优先级保持创建顺序。
+                if (task is null || candidate.Priority < task.Priority)
+                {
+                    task = candidate;
+                }
+            }
+
+            if (task is null)
+            {
+                return null;
             }
 
             _pending.Remove(task);
             return task;
+        }
+    }
+
+    /// <summary>队列里还有没有任务（用于区分「队列空了」和「盘都排满了」）。</summary>
+    private bool HasPending()
+    {
+        lock (_gate)
+        {
+            return _pending.Count > 0;
         }
     }
 

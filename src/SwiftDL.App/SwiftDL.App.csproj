@@ -27,9 +27,11 @@
     <Description>开源多线程下载器：浏览器嗅探 HLS/DASH、BT 磁力、本地 REST API</Description>
     <Company>bumper168</Company>
     <Copyright>Copyright (c) 2026 bumper168 - MIT License</Copyright>
-    <Version>0.6.4</Version>
-    <AssemblyVersion>0.6.4.0</AssemblyVersion>
-    <FileVersion>0.6.4.0</FileVersion>
+    <!-- 版本号只在这里改；publish.ps1 传 -p:Version=x.y.z 时会自动带到下面两项。
+         注意：AssemblyVersion 不能用 $(Version)，否则 0.6.5 会变成 0.6.5.0 之外的值。 -->
+    <Version>0.6.7</Version>
+    <AssemblyVersion>$(Version).0</AssemblyVersion>
+    <FileVersion>$(Version).0</FileVersion>
     <ApplicationIcon>Assets\swiftdl.ico</ApplicationIcon>
     <AppIconPath>Assets\swiftdl.ico</AppIconPath>
   </PropertyGroup>

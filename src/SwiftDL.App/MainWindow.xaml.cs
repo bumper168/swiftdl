@@ -5,6 +5,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Threading;
 using SwiftDL.Core;
 using SwiftDL.Core.Models;
 using SwiftDL.Core.Safety;
@@ -68,6 +69,10 @@ public partial class MainWindow : Window
     private readonly ObservableCollection<TaskItemViewModel> _visible = new();
     private readonly ObservableCollection<CategoryItem> _categories = new();
     private readonly Dictionary<string, TaskItemViewModel> _itemsById = new();
+
+    /// <summary>待刷新的任务 Id：进度事件一秒能来几十次，合并到一次定时刷新里。</summary>
+    private readonly HashSet<string> _dirtyTasks = new(StringComparer.Ordinal);
+    private DispatcherTimer? _uiPump;
     private string? _lastClipboardLink;
     private string _category = "all";
     private string _search = string.Empty;
@@ -133,10 +138,29 @@ public partial class MainWindow : Window
         ApplyLanguage();
     }
 
+    /// <summary>开发自检用：在列表最前面放一条指定状态的演示任务（仅 --render-main 时调用）。</summary>
+    internal void AddDemoTaskForRender(DownloadStatus status, long downloaded, long total, int connections)
+    {
+        var task = new DownloadTask
+        {
+            Url = "https://example.com/SwiftDL-demo-setup.zip",
+            FilePath = Path.Combine(_manager.DefaultSaveDirectory, "SwiftDL-demo-setup.zip"),
+            Status = status,
+            TotalBytes = total,
+            DownloadedBytes = downloaded,
+            ConnectionCount = connections
+        };
+
+        var item = new TaskItemViewModel(task);
+        _itemsById[task.Id] = item;
+        _items.Insert(0, item);
+        _visible.Insert(0, item);
+        UpdateStats();
+    }
+
     /// <summary>按当前界面语言重设全部文本；切换语言后由 App 调用。</summary>
     public void ApplyLanguage()
-    {
-        Title = L10n.T("app_title");
+    {        Title = L10n.T("app_title");
         L10n.ApplyFlow(this);
 
         SettingsButton.Content = L10n.T("settings");
@@ -235,24 +259,68 @@ public partial class MainWindow : Window
             UpdateStats();
         });
 
-    private void OnTaskChanged(object? sender, DownloadTask task) =>
-        Dispatcher.InvokeAsync(() =>
+    /// <summary>
+    /// 任务有变化：只登记，不立刻刷 UI。一个 20 连接的下载一秒能发几十次进度，
+    /// 每次都 InvokeAsync 进 UI 线程再整行重绑 + 重算统计，列表一多就会卡。
+    /// </summary>
+    private void OnTaskChanged(object? sender, DownloadTask task)
+    {
+        _dirtyTasks.Add(task.Id);
+        EnsureUiPump();
+    }
+
+    /// <summary>懒启动合并刷新定时器（80ms 一次，用户看不出来，但少了 90% 的重绑）。</summary>
+    private void EnsureUiPump()
+    {
+        if (_uiPump is null)
         {
-            if (!_itemsById.TryGetValue(task.Id, out var item))
+            _uiPump = new DispatcherTimer(DispatcherPriority.Background)
             {
-                return;
+                Interval = TimeSpan.FromMilliseconds(80)
+            };
+            _uiPump.Tick += (_, _) => PumpTaskRefreshes();
+        }
+
+        if (!_uiPump.IsEnabled)
+        {
+            _uiPump.Start();
+        }
+    }
+
+    private void PumpTaskRefreshes()
+    {
+        _uiPump?.Stop();
+        if (_dirtyTasks.Count == 0)
+        {
+            return;
+        }
+
+        var ids = _dirtyTasks.ToArray();
+        _dirtyTasks.Clear();
+
+        var refreshed = false;
+        foreach (var id in ids)
+        {
+            if (!_itemsById.TryGetValue(id, out var item))
+            {
+                continue;
             }
 
             item.Refresh();
+            refreshed = true;
 
             // 状态跨界（例如下载中 → 已完成）可能改变归类，重新对齐可见列表。
             if (Matches(item) != _visible.Contains(item))
             {
                 SyncVisible();
             }
+        }
 
+        if (refreshed)
+        {
             UpdateStats();
-        });
+        }
+    }
 
     private void OnTaskRemoved(object? sender, DownloadTask task) =>
         Dispatcher.InvokeAsync(() =>
